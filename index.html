@@ -1,0 +1,2428 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxMDIxNTU1MTEzMzIxNDQyNjAzNCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzM4YTU4OTRhZDRkYWI4OTNfaW5kZXguaHRtbC00MjcifSwiZXhwIjoxNzk2NzIwMDM4LCJpYXQiOjE3OTY3MTY0MzgsImFsZyI6IlJTMjU2In0.YBZJdsxEZLGfLJig4SyoARtTxZUS2MswI3EIXVQ1lYAIJu8JyLsOloaaACKIDU3ZEpzJtNFSx8F0S0ocBfJk9LlpiLoL7RzQxeczQMgnY84BkOd_zV3qlFXceq2mje6WX8EOBM3fX3cWq8uOgGS-u9IgixHAqpD4mcJ7G3Cl7W26cDa_zMlYcla3h3HQ_QbvyTpIuQOqscHFHD5ItbvtzstzbjstfZtVAJNGtNDaQSMA9EfxYElHkm571r_G4GMYIJpPabebzVnvL93d5rQucQNVYOsQeTQY8_NIbSPf9rd-alXczJrAlE5hP2806qCdjeZD4PwwpcpIhsey_WRqEA","c_38a5894ad4dab893_index.html-427")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NXTCUT — Sharp Cuts. Zero Dead Space.</title>
+
+    <!-- Google Fonts: Poppins for UI & Display, JetBrains Mono for Timecode -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Poppins:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        matte: '#070709',
+                        charcoal: '#0e0e12',
+                        surface: '#14141a',
+                        neon: '#22c55e',
+                    },
+                    boxShadow: {
+                        'neon': '0 0 25px -5px rgba(34, 197, 94, 0.45)',
+                        'neon-sm': '0 0 15px -3px rgba(34, 197, 94, 0.35)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base dark theme & scrollbar styling */
+        body {
+            background-color: #070709;
+            color: #f4f4f5;
+            overflow-x: hidden;
+        }
+
+        /* Live Background Canvas & Breathing Ambient Orbs */
+        #liveBgCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -10;
+            display: block;
+        }
+
+        @keyframes floatOrbSlow {
+            0%, 100% {
+                transform: translate3d(0, 0, 0) scale(1);
+                opacity: 0.45;
+            }
+            50% {
+                transform: translate3d(3vw, 4vh, 0) scale(1.12);
+                opacity: 0.7;
+            }
+        }
+
+        @keyframes floatOrbReverse {
+            0%, 100% {
+                transform: translate3d(0, 0, 0) scale(1);
+                opacity: 0.35;
+            }
+            50% {
+                transform: translate3d(-4vw, -3vh, 0) scale(1.15);
+                opacity: 0.6;
+            }
+        }
+
+        .live-orb-1 {
+            animation: floatOrbSlow 16s ease-in-out infinite;
+        }
+
+        .live-orb-2 {
+            animation: floatOrbReverse 20s ease-in-out infinite;
+        }
+
+        /* Subtle Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070709;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #22222c;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #22c55e;
+        }
+
+        /* Glassmorphism Utility */
+        .glass-panel {
+            background: rgba(14, 14, 18, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        /* Timeline Ruler Ticks */
+        .timeline-ticks {
+            background-image: repeating-linear-gradient(
+                to right,
+                rgba(255, 255, 255, 0.12) 0px,
+                rgba(255, 255, 255, 0.12) 1px,
+                transparent 1px,
+                transparent 16px
+            );
+        }
+
+        /* Modal Fade Transition */
+        .modal-backdrop {
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+        .modal-backdrop.hidden-modal {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Poppins, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.inset-x-0{left:0px;right:0px}.inset-x-4{left:1rem;right:1rem}.-top-24{top:-6rem}.-top-3{top:-0.75rem}.bottom-0{bottom:0px}.bottom-14{bottom:3.5rem}.bottom-4{bottom:1rem}.left-1\/4{left:25%}.left-3\.5{left:0.875rem}.right-4{right:1rem}.right-6{right:1.5rem}.top-1\/2{top:50%}.top-4{top:1rem}.left-3{left:0.75rem}.right-3{right:0.75rem}.top-3{top:0.75rem}.-z-20{z-index:-20}.z-10{z-index:10}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-0\.5{margin-bottom:0.125rem}.mb-10{margin-bottom:2.5rem}.mb-12{margin-bottom:3rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.ml-1{margin-left:0.25rem}.mt-1{margin-top:0.25rem}.mt-10{margin-top:2.5rem}.mt-12{margin-top:3rem}.mt-2{margin-top:0.5rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.mt-6{margin-top:1.5rem}.mt-8{margin-top:2rem}.ml-0\.5{margin-left:0.125rem}.mt-1\.5{margin-top:0.375rem}.line-clamp-2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.aspect-\[4\/3\]{aspect-ratio:4/3}.aspect-video{aspect-ratio:16 / 9}.h-10{height:2.5rem}.h-12{height:3rem}.h-2{height:0.5rem}.h-20{height:5rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-\[40vw\]{height:40vw}.h-\[45vw\]{height:45vw}.h-full{height:100%}.max-h-\[540px\]{max-height:540px}.max-h-\[620px\]{max-height:620px}.max-h-\[78vh\]{max-height:78vh}.w-10{width:2.5rem}.w-12{width:3rem}.w-2{width:0.5rem}.w-20{width:5rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-\[40vw\]{width:40vw}.w-\[45vw\]{width:45vw}.w-full{width:100%}.min-w-0{min-width:0px}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-5xl{max-width:64rem}.max-w-6xl{max-width:72rem}.max-w-\[540px\]{max-width:540px}.max-w-\[620px\]{max-width:620px}.max-w-\[92vw\]{max-width:92vw}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.items-baseline{align-items:baseline}.items-stretch{align-items:stretch}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}.gap-8{gap:2rem}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.scroll-smooth{scroll-behavior:smooth}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-0{border-width:0px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-neon\/30{border-color:rgb(34 197 94 / 0.3)}.border-neon\/35{border-color:rgb(34 197 94 / 0.35)}.border-neon\/40{border-color:rgb(34 197 94 / 0.4)}.border-neon\/50{border-color:rgb(34 197 94 / 0.5)}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0 / var(--tw-bg-opacity, 1))}.bg-black\/90{background-color:rgb(0 0 0 / 0.9)}.bg-charcoal{--tw-bg-opacity:1;background-color:rgb(14 14 18 / var(--tw-bg-opacity, 1))}.bg-emerald-500\/10{background-color:rgb(16 185 129 / 0.1)}.bg-matte{--tw-bg-opacity:1;background-color:rgb(7 7 9 / var(--tw-bg-opacity, 1))}.bg-matte\/75{background-color:rgb(7 7 9 / 0.75)}.bg-matte\/80{background-color:rgb(7 7 9 / 0.8)}.bg-neon{--tw-bg-opacity:1;background-color:rgb(34 197 94 / var(--tw-bg-opacity, 1))}.bg-neon\/10{background-color:rgb(34 197 94 / 0.1)}.bg-neon\/15{background-color:rgb(34 197 94 / 0.15)}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-white\/5{background-color:rgb(255 255 255 / 0.05)}.bg-white\/\[0\.04\]{background-color:rgb(255 255 255 / 0.04)}.bg-white\/\[0\.05\]{background-color:rgb(255 255 255 / 0.05)}.bg-white\/\[0\.06\]{background-color:rgb(255 255 255 / 0.06)}.bg-matte\/20{background-color:rgb(7 7 9 / 0.2)}.bg-matte\/70{background-color:rgb(7 7 9 / 0.7)}.bg-gradient-to-b{background-image:linear-gradient(to bottom, var(--tw-gradient-stops))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.bg-gradient-to-t{background-image:linear-gradient(to top, var(--tw-gradient-stops))}.from-charcoal{--tw-gradient-from:#0e0e12 var(--tw-gradient-from-position);--tw-gradient-to:rgb(14 14 18 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-matte\/90{--tw-gradient-from:rgb(7 7 9 / 0.9) var(--tw-gradient-from-position);--tw-gradient-to:rgb(7 7 9 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-matte\/95{--tw-gradient-from:rgb(7 7 9 / 0.95) var(--tw-gradient-from-position);--tw-gradient-to:rgb(7 7 9 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-neon{--tw-gradient-from:#22c55e var(--tw-gradient-from-position);--tw-gradient-to:rgb(34 197 94 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-neon\/15{--tw-gradient-from:rgb(34 197 94 / 0.15) var(--tw-gradient-from-position);--tw-gradient-to:rgb(34 197 94 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-emerald-300{--tw-gradient-to:rgb(110 231 183 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #6ee7b7 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-matte{--tw-gradient-to:rgb(7 7 9 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #070709 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-matte\/25{--tw-gradient-to:rgb(7 7 9 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(7 7 9 / 0.25) var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-matte\/60{--tw-gradient-to:rgb(7 7 9 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(7 7 9 / 0.6) var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-matte\/20{--tw-gradient-to:rgb(7 7 9 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(7 7 9 / 0.2) var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-charcoal{--tw-gradient-to:#0e0e12 var(--tw-gradient-to-position)}.to-emerald-950\/40{--tw-gradient-to:rgb(2 44 34 / 0.4) var(--tw-gradient-to-position)}.to-matte\/30{--tw-gradient-to:rgb(7 7 9 / 0.3) var(--tw-gradient-to-position)}.to-neon{--tw-gradient-to:#22c55e var(--tw-gradient-to-position)}.to-transparent{--tw-gradient-to:transparent var(--tw-gradient-to-position)}.bg-clip-text{-webkit-background-clip:text;background-clip:text}.object-contain{object-fit:contain}.object-cover{object-fit:cover}.p-1\.5{padding:0.375rem}.p-12{padding:3rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.p-7{padding:1.75rem}.p-8{padding:2rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.pb-16{padding-bottom:4rem}.pl-10{padding-left:2.5rem}.pr-4{padding-right:1rem}.pt-24{padding-top:6rem}.pt-28{padding-top:7rem}.pt-5{padding-top:1.25rem}.text-center{text-align:center}.font-mono{font-family:JetBrains Mono, monospace}.font-sans{font-family:Poppins, sans-serif}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-2xl{font-size:1.5rem;line-height:2rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-\[1\.05\]{line-height:1.05}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-matte{--tw-text-opacity:1;color:rgb(7 7 9 / var(--tw-text-opacity, 1))}.text-neon{--tw-text-opacity:1;color:rgb(34 197 94 / var(--tw-text-opacity, 1))}.text-neon\/20{color:rgb(34 197 94 / 0.2)}.text-transparent{color:transparent}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-white\/10{color:rgb(255 255 255 / 0.1)}.text-white\/15{color:rgb(255 255 255 / 0.15)}.text-zinc-200{--tw-text-opacity:1;color:rgb(228 228 231 / var(--tw-text-opacity, 1))}.text-zinc-300{--tw-text-opacity:1;color:rgb(212 212 216 / var(--tw-text-opacity, 1))}.text-zinc-400{--tw-text-opacity:1;color:rgb(161 161 170 / var(--tw-text-opacity, 1))}.text-zinc-500{--tw-text-opacity:1;color:rgb(113 113 122 / var(--tw-text-opacity, 1))}.text-neon\/25{color:rgb(34 197 94 / 0.25)}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-zinc-500::placeholder{--tw-placeholder-opacity:1;color:rgb(113 113 122 / var(--tw-placeholder-opacity, 1))}.placeholder-zinc-600::placeholder{--tw-placeholder-opacity:1;color:rgb(82 82 91 / var(--tw-placeholder-opacity, 1))}.opacity-0{opacity:0}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-neon{--tw-shadow:0 0 25px -5px rgba(34, 197, 94, 0.45);--tw-shadow-colored:0 0 25px -5px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-neon-sm{--tw-shadow:0 0 15px -3px rgba(34, 197, 94, 0.35);--tw-shadow-colored:0 0 15px -3px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-neon{--tw-shadow-color:#22c55e;--tw-shadow:var(--tw-shadow-colored)}.blur-\[140px\]{--tw-blur:blur(140px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.blur-\[150px\]{--tw-blur:blur(150px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-\[width\]{transition-property:width;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-500{transition-duration:500ms}.duration-700{transition-duration:700ms}.duration-75{transition-duration:75ms}.selection\:bg-neon *::selection{--tw-bg-opacity:1;background-color:rgb(34 197 94 / var(--tw-bg-opacity, 1))}.selection\:text-matte *::selection{--tw-text-opacity:1;color:rgb(7 7 9 / var(--tw-text-opacity, 1))}.selection\:bg-neon::selection{--tw-bg-opacity:1;background-color:rgb(34 197 94 / var(--tw-bg-opacity, 1))}.selection\:text-matte::selection{--tw-text-opacity:1;color:rgb(7 7 9 / var(--tw-text-opacity, 1))}.hover\:border-neon:hover{--tw-border-opacity:1;border-color:rgb(34 197 94 / var(--tw-border-opacity, 1))}.hover\:border-neon\/40:hover{border-color:rgb(34 197 94 / 0.4)}.hover\:border-neon\/50:hover{border-color:rgb(34 197 94 / 0.5)}.hover\:bg-green-400:hover{--tw-bg-opacity:1;background-color:rgb(74 222 128 / var(--tw-bg-opacity, 1))}.hover\:bg-neon:hover{--tw-bg-opacity:1;background-color:rgb(34 197 94 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/10:hover{background-color:rgb(255 255 255 / 0.1)}.hover\:bg-white\/15:hover{background-color:rgb(255 255 255 / 0.15)}.hover\:bg-white\/5:hover{background-color:rgb(255 255 255 / 0.05)}.hover\:bg-white\/\[0\.08\]:hover{background-color:rgb(255 255 255 / 0.08)}.hover\:text-matte:hover{--tw-text-opacity:1;color:rgb(7 7 9 / var(--tw-text-opacity, 1))}.hover\:text-neon:hover{--tw-text-opacity:1;color:rgb(34 197 94 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:shadow-neon:hover{--tw-shadow:0 0 25px -5px rgba(34, 197, 94, 0.45);--tw-shadow-colored:0 0 25px -5px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);--tw-shadow-color:#22c55e;--tw-shadow:var(--tw-shadow-colored)}.focus\:border-neon:focus{--tw-border-opacity:1;border-color:rgb(34 197 94 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:scale-105{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:scale-110{--tw-scale-x:1.1;--tw-scale-y:1.1;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:border-neon{--tw-border-opacity:1;border-color:rgb(34 197 94 / var(--tw-border-opacity, 1))}.group:hover .group-hover\:bg-neon{--tw-bg-opacity:1;background-color:rgb(34 197 94 / var(--tw-bg-opacity, 1))}.group:hover .group-hover\:bg-neon\/20{background-color:rgb(34 197 94 / 0.2)}.group:hover .group-hover\:text-matte{--tw-text-opacity:1;color:rgb(7 7 9 / var(--tw-text-opacity, 1))}.group:hover .group-hover\:text-neon{--tw-text-opacity:1;color:rgb(34 197 94 / var(--tw-text-opacity, 1))}.group:hover .group-hover\:opacity-100{opacity:1}@media (min-width: 640px){.sm\:mt-16{margin-top:4rem}.sm\:inline{display:inline}.sm\:flex{display:flex}.sm\:w-auto{width:auto}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:gap-4{gap:1rem}.sm\:p-10{padding:2.5rem}.sm\:p-7{padding:1.75rem}.sm\:p-8{padding:2rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:pt-32{padding-top:8rem}.sm\:pt-36{padding-top:9rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-6xl{font-size:3.75rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:flex{display:flex}.md\:hidden{display:none}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:col-span-2{grid-column:span 2 / span 2}.lg\:col-span-3{grid-column:span 3 / span 3}.lg\:w-80{width:20rem}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.lg\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-end{align-items:flex-end}.lg\:text-7xl{font-size:4.5rem;line-height:1}}</style></head>
+<body class="font-sans antialiased selection:bg-neon selection:text-matte pb-16">
+
+    <!-- Live Interactive Motion Background (Canvas + Breathing Ambient Glows) -->
+    <canvas id="liveBgCanvas" aria-hidden="true" width="1067" height="932"></canvas>
+    <div class="fixed inset-0 pointer-events-none -z-20 overflow-hidden" aria-hidden="true">
+        <div class="live-orb-1 absolute -top-24 left-1/4 w-[45vw] h-[45vw] max-w-[620px] max-h-[620px] bg-neon/10 blur-[140px] rounded-full"></div>
+        <div class="live-orb-2 absolute bottom-0 right-1/5 w-[40vw] h-[40vw] max-w-[540px] max-h-[540px] bg-emerald-500/10 blur-[150px] rounded-full"></div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 1. MINIMALIST FLOATING HEADER                             -->
+    <!-- ========================================================= -->
+    <header class="fixed top-4 inset-x-0 z-50 px-4 sm:px-6">
+        <nav class="max-w-6xl mx-auto glass-panel rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between shadow-2xl">
+            <!-- Brand Identity: Geometric Cut/Play SVG Icon + Wordmark -->
+            <a href="#top" class="flex items-center gap-2.5 group focus:outline-none">
+                <div class="w-9 h-9 rounded-xl bg-neon/10 border border-neon/30 flex items-center justify-center group-hover:bg-neon/20 transition-colors">
+                    <!-- Minimalist Geometric Text-Free Cut/Play SVG Mark -->
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M5 4.5L13.5 9.8L5 15.1V4.5Z" fill="#22c55e"></path>
+                        <path d="M19.5 12L11 17.3V19.5L21 13.25L19.5 12Z" fill="#22c55e" fill-opacity="0.85"></path>
+                        <path d="M16.5 3L11.5 21" stroke="#070709" stroke-width="2.2" stroke-linecap="round"></path>
+                        <path d="M16.5 3L11.5 21" stroke="#22c55e" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 2"></path>
+                    </svg>
+                </div>
+                <span class="text-lg sm:text-xl font-extrabold tracking-tight text-white">
+                    NXT<span class="text-neon">CUT</span>
+                </span>
+            </a>
+
+            <!-- Desktop Navigation Links -->
+            <div class="hidden md:flex items-center gap-8 text-sm font-medium text-zinc-400">
+                <a href="#work" class="hover:text-white transition-colors">Work</a>
+                <a href="#gallery" class="hover:text-white transition-colors">Gallery</a>
+                <a href="#clients" class="hover:text-white transition-colors">Clients</a>
+                <a href="#pricing" class="hover:text-white transition-colors">Pricing</a>
+                <a href="#contact" class="hover:text-white transition-colors">Contact</a>
+            </div>
+
+            <!-- CTA Button & Mobile Menu Trigger -->
+            <div class="flex items-center gap-3">
+                <a href="#contact" class="inline-flex items-center gap-2 bg-neon hover:bg-green-400 text-matte font-semibold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-xl transition-all shadow-neon-sm hover:shadow-neon active:scale-95">
+                    <span>Book a Cut</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"></path>
+                    </svg>
+                </a>
+                <!-- Mobile Menu Button -->
+                <button id="mobileMenuBtn" type="button" aria-label="Toggle Menu" class="md:hidden p-2.5 rounded-xl bg-white/5 border border-white/10 text-zinc-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Mobile Dropdown Menu -->
+        <div id="mobileMenu" class="hidden md:hidden max-w-6xl mx-auto mt-2 glass-panel rounded-2xl p-4 flex-col gap-2 text-sm font-medium text-zinc-300">
+            <a href="#work" class="mobile-nav-link block px-4 py-2.5 rounded-xl hover:bg-white/5 hover:text-white">Work</a>
+            <a href="#gallery" class="mobile-nav-link block px-4 py-2.5 rounded-xl hover:bg-white/5 hover:text-white">Gallery</a>
+            <a href="#clients" class="mobile-nav-link block px-4 py-2.5 rounded-xl hover:bg-white/5 hover:text-white">Clients</a>
+            <a href="#pricing" class="mobile-nav-link block px-4 py-2.5 rounded-xl hover:bg-white/5 hover:text-white">Pricing</a>
+            <a href="#contact" class="mobile-nav-link block px-4 py-2.5 rounded-xl hover:bg-white/5 hover:text-white">Contact</a>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- 2. HERO SECTION WITH INTERACTIVE SHOWREEL                 -->
+    <!-- ========================================================= -->
+    <main id="top" class="pt-28 sm:pt-36">
+        <section class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="text-center max-w-3xl mx-auto">
+                <!-- Live Studio Status Pill -->
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-medium text-zinc-300 mb-6">
+                    <span class="w-2 h-2 rounded-full bg-neon animate-pulse"></span>
+                    <span>POST-PRODUCTION &amp; MOTION STUDIO — BOOKING Q1/Q2</span>
+                </div>
+
+                <!-- Bold Display Headline -->
+                <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white leading-[1.05]">
+                    SHARP CUTS.<br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-neon via-emerald-300 to-neon">ZERO DEAD SPACE.</span>
+                </h1>
+
+                <!-- Tagline -->
+                <p class="mt-6 text-base sm:text-lg text-zinc-400 leading-relaxed max-w-2xl mx-auto">
+                    High-retention <span class="text-zinc-200 font-medium">Reels</span>, kinetic <span class="text-zinc-200 font-medium">Motion Graphics</span>, broadcast <span class="text-zinc-200 font-medium">TVCs</span>, generative <span class="text-zinc-200 font-medium">AI Videos</span>, and cinematic <span class="text-zinc-200 font-medium">YouTube storytelling</span>—engineered to hold attention frame by frame.
+                </p>
+
+                <!-- Hero Actions -->
+                <div class="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                    <a href="#work" class="px-6 py-3 rounded-xl bg-neon hover:bg-green-400 text-matte font-semibold text-sm transition-all shadow-neon-sm hover:shadow-neon">
+                        Explore Selected Work
+                    </a>
+                    <a href="#pricing" class="px-6 py-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-white font-medium text-sm transition-all">
+                        View Packages
+                    </a>
+                </div>
+            </div>
+
+            <!-- Interactive Hero Showreel Player -->
+            <div class="mt-12 sm:mt-16 relative rounded-3xl overflow-hidden border border-white/10 bg-charcoal shadow-2xl group">
+                <!-- Top Bar: REC Badge + Quick-Switch Featured Reel Pills -->
+                <div class="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3.5 bg-matte/80 border-b border-white/10">
+                    <div class="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-zinc-200">
+                        <span class="w-2 h-2 rounded-full bg-neon animate-pulse"></span>
+                        <span id="heroBadgeTitle">NXTCUT SHOWREEL // SUNKIST JINGLE</span>
+                    </div>
+
+                    <!-- Quick-Switch Pills for 3 Featured Drive Reels -->
+                    <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Featured Showreels">
+                        <button type="button" data-hero-index="0" class="hero-reel-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-neon text-matte shadow-neon-sm">
+                            Sunkist Jingle
+                        </button>
+                        <button type="button" data-hero-index="1" class="hero-reel-pill px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-white/[0.05] text-zinc-300 hover:bg-white/10 border border-white/10">
+                            Ray Happy New Year AI
+                        </button>
+                        <button type="button" data-hero-index="2" class="hero-reel-pill px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-white/[0.05] text-zinc-300 hover:bg-white/10 border border-white/10">
+                            Real Estate Site
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hero Player Frame (Thumbnail + Play Overlay -> Dynamic Drive Preview Iframe) -->
+                <div id="heroPlayerFrame" class="relative aspect-video w-full bg-black overflow-hidden">
+                    <!-- Poster / Thumbnail Layer -->
+                    <div id="heroPosterLayer" class="absolute inset-0 w-full h-full cursor-pointer">
+                        <img id="heroThumbImg" src="https://drive.google.com/thumbnail?id=1mOhJzgFcqOajKE3d-UlT0Oxauc1kY1uQ&amp;sz=w1600" alt="NXTCUT Featured Showreel" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                        <!-- Cinema Fallback Gradient (shown if thumbnail fails) -->
+                        <div id="heroFallbackBg" class="hidden absolute inset-0 bg-gradient-to-br from-charcoal via-matte to-emerald-950/40 flex flex-col items-center justify-center">
+                            <span class="font-extrabold text-3xl sm:text-5xl tracking-tight text-white/10 select-none">NXT<span class="text-neon/20">CUT</span></span>
+                        </div>
+
+                        <!-- Subtle Gradient Vignette -->
+                        <div class="absolute inset-0 bg-gradient-to-t from-matte/90 via-matte/25 to-matte/30"></div>
+
+                        <!-- Center Play Button Overlay -->
+                        <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center">
+                            <button id="heroPlayTrigger" type="button" aria-label="Play Featured Showreel" class="w-20 h-20 rounded-full bg-neon hover:bg-green-400 text-matte flex items-center justify-center shadow-neon transition-all group-hover:scale-110 active:scale-95">
+                                <svg class="w-8 h-8 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M8 5v14l11-7z"></path>
+                                </svg>
+                            </button>
+                            <div class="px-4 py-1.5 rounded-full bg-matte/75 backdrop-blur-md border border-white/10 text-xs sm:text-sm font-medium text-white">
+                                Click to Play <span id="heroOverlayTitle" class="text-neon font-semibold">Sunkist Jingle Content</span>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Metadata Bar -->
+                        <div class="absolute bottom-4 inset-x-4 flex items-center justify-between gap-4 pointer-events-none">
+                            <span id="heroOverlayCategory" class="px-3 py-1 rounded-lg bg-matte/75 backdrop-blur-md border border-white/10 text-xs font-mono text-neon">
+                                Sunkist
+                            </span>
+                            <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-matte/75 backdrop-blur-md border border-white/10 font-mono text-[11px] text-zinc-400">
+                                <span class="text-neon">HD</span>
+                                <span>•</span>
+                                <span>GOOGLE DRIVE PREVIEW</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Drive Iframe Container -->
+                    <div id="heroIframeContainer" class="hidden absolute inset-0 w-full h-full bg-black"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 3. FILTERABLE 84-VIDEO PORTFOLIO SHOWCASE                 -->
+        <!-- ========================================================= -->
+        <section id="work" class="max-w-6xl mx-auto px-4 sm:px-6 pt-24 sm:pt-32">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+                <div>
+                    <p class="font-mono text-xs uppercase tracking-widest text-neon mb-2">01 // SELECTED WORK</p>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">84+ Brand &amp; AI Cuts</h2>
+                    <p class="text-zinc-400 text-sm sm:text-base mt-2">Filter by category or search by brand name—click any card to stream the full preview.</p>
+                </div>
+
+                <!-- Live Search Input -->
+                <div class="relative w-full lg:w-80">
+                    <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"></path>
+                    </svg>
+                    <input id="videoSearchInput" type="search" placeholder="Search brand, reel, or project..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-charcoal border border-white/10 focus:border-neon focus:outline-none text-sm text-white placeholder-zinc-500 transition-colors">
+                </div>
+            </div>
+
+            <!-- Category Filter Tabs (Dynamically Populated with Live Counts) -->
+            <div id="filterTabsContainer" class="flex flex-wrap items-center gap-2 mb-5"></div>
+
+            <!-- Results Count Meta Bar -->
+            <div class="flex items-center justify-between text-xs font-mono text-zinc-500 mb-6">
+                <span id="resultsCountText">Showing 12 of 84 videos</span>
+                <span class="hidden sm:inline">CLICK ANY CARD FOR HD LIGHTBOX</span>
+            </div>
+
+            <!-- 84-Video Grid -->
+            <div id="videoGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+            <!-- Empty Search State -->
+            <div id="emptySearchState" class="hidden rounded-3xl bg-charcoal border border-white/10 p-12 text-center">
+                <p class="text-lg font-bold text-white">No matching cuts found</p>
+                <p class="text-sm text-zinc-400 mt-1">Try a different brand keyword or reset your filters.</p>
+                <button id="clearSearchBtn" type="button" class="mt-5 px-5 py-2.5 rounded-xl bg-neon hover:bg-green-400 text-matte font-semibold text-xs transition-all">
+                    Reset Filters
+                </button>
+            </div>
+
+            <!-- Pagination Controls -->
+            <div id="paginationControls" class="mt-10 flex flex-wrap items-center justify-center gap-3">
+                <button id="loadMoreBtn" type="button" class="px-6 py-3 rounded-xl bg-neon hover:bg-green-400 text-matte font-bold text-sm transition-all shadow-neon-sm hover:shadow-neon active:scale-95">
+                    Load More Videos
+                </button>
+                <button id="showAllBtn" type="button" class="px-6 py-3 rounded-xl bg-white/[0.05] hover:bg-white/10 border border-white/10 text-zinc-200 font-semibold text-sm transition-all">Show All (84)</button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 4. VISUAL STILLS & STORYBOARD GALLERY (IMAGES)            -->
+        <!-- ========================================================= -->
+        <section id="gallery" class="max-w-6xl mx-auto px-4 sm:px-6 pt-24 sm:pt-32">
+            <div class="mb-10">
+                <p class="font-mono text-xs uppercase tracking-widest text-neon mb-2">02 // FRAMES &amp; COLOR</p>
+                <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">Visual Stills &amp; Storyboards</h2>
+                <p class="text-zinc-400 text-sm sm:text-base mt-2">Color-graded frames, motion design keyframes, and behind-the-timeline stills.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Gallery Item 1 -->
+                <figure class="gallery-item group relative aspect-[4/3] rounded-2xl overflow-hidden bg-charcoal border border-white/10 hover:border-neon/50 cursor-pointer transition-all" data-src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" data-caption="Color Grading Suite — DaVinci Resolve 24fps Film Emulation">
+                    <img src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Color grading timeline suite" loading="lazy" onerror="this.src='https://placehold.co/800x600/0e0e12/22c55e?text=NXTCUT+GRADING'" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                    <figcaption class="absolute inset-x-0 bottom-0 p-3.5 bg-gradient-to-t from-matte/95 via-matte/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                        <p class="text-xs font-semibold text-white">Color Grading Suite</p>
+                        <p class="text-[11px] font-mono text-neon">DaVinci Resolve</p>
+                    </figcaption>
+                </figure>
+
+                <!-- Gallery Item 2 -->
+                <figure class="gallery-item group relative aspect-[4/3] rounded-2xl overflow-hidden bg-charcoal border border-white/10 hover:border-neon/50 cursor-pointer transition-all" data-src="https://images.unsplash.com/photo-1536240478700-b869070f9279?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" data-caption="Commercial Cinema Rig — Anamorphic Lighting Setup">
+                    <img src="https://placehold.co/800x600/0e0e12/22c55e?text=NXTCUT+CINEMA" alt="Cinema camera production" loading="lazy" onerror="this.src='https://placehold.co/800x600/0e0e12/22c55e?text=NXTCUT+CINEMA'" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                    <figcaption class="absolute inset-x-0 bottom-0 p-3.5 bg-gradient-to-t from-matte/95 via-matte/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                        <p class="text-xs font-semibold text-white">Commercial Cinema Rig</p>
+                        <p class="text-[11px] font-mono text-neon">TVC Production</p>
+                    </figcaption>
+                </figure>
+
+                <!-- Gallery Item 3 -->
+                <figure class="gallery-item group relative aspect-[4/3] rounded-2xl overflow-hidden bg-charcoal border border-white/10 hover:border-neon/50 cursor-pointer transition-all" data-src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" data-caption="3D Motion &amp; AI Concept Frame — Abstract Lighting Study">
+                    <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="3D motion graphics frame" loading="lazy" onerror="this.src='https://placehold.co/800x600/0e0e12/22c55e?text=NXTCUT+MOTION'" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                    <figcaption class="absolute inset-x-0 bottom-0 p-3.5 bg-gradient-to-t from-matte/95 via-matte/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                        <p class="text-xs font-semibold text-white">3D Motion &amp; AI Frame</p>
+                        <p class="text-[11px] font-mono text-neon">After Effects / AI</p>
+                    </figcaption>
+                </figure>
+
+                <!-- Gallery Item 4 -->
+                <figure class="gallery-item group relative aspect-[4/3] rounded-2xl overflow-hidden bg-charcoal border border-white/10 hover:border-neon/50 cursor-pointer transition-all" data-src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" data-caption="Sound Design &amp; SFX Mastering — Punchy Transitions">
+                    <img src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Audio mixing console" loading="lazy" onerror="this.src='https://placehold.co/800x600/0e0e12/22c55e?text=NXTCUT+SFX'" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                    <figcaption class="absolute inset-x-0 bottom-0 p-3.5 bg-gradient-to-t from-matte/95 via-matte/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                        <p class="text-xs font-semibold text-white">Sound Design &amp; SFX</p>
+                        <p class="text-[11px] font-mono text-neon">Audio Mastering</p>
+                    </figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 4.5. CLIENTS & BRAND PARTNERS (COMMENTS & CLIENT IMAGES)  -->
+        <!-- ========================================================= -->
+        <section id="clients" class="max-w-6xl mx-auto px-4 sm:px-6 pt-24 sm:pt-32">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+                <div>
+                    <p class="font-mono text-xs uppercase tracking-widest text-neon mb-2">02.5 // CLIENT FEEDBACK &amp; REVIEWS</p>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">What Clients Say About NXTCUT</h2>
+                    <p class="text-zinc-400 text-sm sm:text-base mt-2">Verified feedback from brand leads, agencies, real estate teams, and creators we cut for.</p>
+                </div>
+
+                <!-- Rating Summary + Add Comment Button -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-charcoal border border-white/10">
+                        <span class="text-neon text-sm tracking-tight" aria-label="5 out of 5 stars">★★★★★</span>
+                        <span class="text-xs font-mono text-zinc-200 font-semibold">5.0 / 5.0</span>
+                        <span class="text-xs font-mono text-zinc-500">• 84+ CUTS</span>
+                    </div>
+                    <button id="toggleFeedbackFormBtn" type="button" class="px-4 py-2.5 rounded-2xl bg-neon/15 hover:bg-neon text-neon hover:text-matte border border-neon/35 text-xs font-bold transition-all">
+                        + Leave Feedback
+                    </button>
+                </div>
+            </div>
+
+            <!-- Brand Partner Pills -->
+            <div class="flex flex-wrap gap-2 mb-8">
+                <span class="px-3 py-1.5 rounded-xl bg-charcoal border border-white/10 text-xs font-mono text-zinc-300">SUNKIST</span>
+                <span class="px-3 py-1.5 rounded-xl bg-charcoal border border-white/10 text-xs font-mono text-zinc-300">PRAN</span>
+                <span class="px-3 py-1.5 rounded-xl bg-charcoal border border-white/10 text-xs font-mono text-zinc-300">RAY</span>
+                <span class="px-3 py-1.5 rounded-xl bg-charcoal border border-white/10 text-xs font-mono text-zinc-300">GLITTER</span>
+                <span class="px-3 py-1.5 rounded-xl bg-charcoal border border-white/10 text-xs font-mono text-zinc-300">CHEER UP</span>
+                <span class="px-3 py-1.5 rounded-xl bg-charcoal border border-white/10 text-xs font-mono text-zinc-300">KIDSTAR</span>
+                <span class="px-3 py-1.5 rounded-xl bg-charcoal border border-white/10 text-xs font-mono text-zinc-300">LIVANA</span>
+                <span class="px-3 py-1.5 rounded-xl bg-charcoal border border-white/10 text-xs font-mono text-zinc-300">BULL DOZER</span>
+            </div>
+
+            <!-- Optional Interactive Client Comment Form -->
+            <form id="clientFeedbackForm" class="hidden mb-8 rounded-3xl bg-charcoal border border-neon/35 p-6 sm:p-7 shadow-xl space-y-4">
+                <div class="flex items-center justify-between gap-4">
+                    <h3 class="text-base font-bold text-white">Share Your Experience with NXTCUT</h3>
+                    <button id="closeFeedbackFormBtn" type="button" class="text-xs font-mono text-zinc-400 hover:text-white">Close ✕</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <input id="fbName" type="text" required="" placeholder="Your Name" class="px-4 py-2.5 rounded-xl bg-matte border border-white/10 focus:border-neon focus:outline-none text-sm text-white placeholder-zinc-500">
+                    <input id="fbRole" type="text" required="" placeholder="Role / Brand (e.g., Marketing Lead)" class="px-4 py-2.5 rounded-xl bg-matte border border-white/10 focus:border-neon focus:outline-none text-sm text-white placeholder-zinc-500">
+                    <select id="fbRating" class="px-4 py-2.5 rounded-xl bg-matte border border-white/10 focus:border-neon focus:outline-none text-sm text-white">
+                        <option value="5">★★★★★ — 5.0 Excellent</option>
+                        <option value="4">★★★★☆ — 4.0 Great</option>
+                    </select>
+                </div>
+                <textarea id="fbComment" rows="3" required="" placeholder="Write your comment or feedback about working with Binoy &amp; NXTCUT..." class="w-full px-4 py-2.5 rounded-xl bg-matte border border-white/10 focus:border-neon focus:outline-none text-sm text-white placeholder-zinc-500"></textarea>
+                <div class="flex items-center justify-end gap-3">
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-neon hover:bg-green-400 text-matte font-bold text-xs transition-all shadow-neon-sm">
+                        Post Feedback
+                    </button>
+                </div>
+            </form>
+
+            <!-- Client Feedback Cards Grid -->
+            <div id="clientFeedbackGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Client Card 1 -->
+                <article class="rounded-3xl bg-charcoal border border-white/10 hover:border-neon/40 p-6 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="text-neon text-xs tracking-wider">★★★★★</span>
+                            <span class="px-2.5 py-0.5 rounded-lg bg-white/[0.04] border border-white/10 text-[10px] font-mono uppercase text-zinc-400">AI Brand Campaign</span>
+                        </div>
+                        <p class="text-sm text-zinc-300 leading-relaxed">
+                            “NXTCUT turned our seasonal AI campaign ideas into scroll-stopping spots ahead of schedule. The pacing and sound design elevated our entire digital launch.”
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-5 border-t border-white/10 flex items-center gap-3.5">
+                        <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&amp;fit=crop&amp;w=240&amp;q=80" alt="Tanvir Ahmed — Brand Lead" loading="lazy" onerror="this.src='https://placehold.co/200x200/14141a/22c55e?text=TA'" class="w-12 h-12 rounded-2xl object-cover border border-neon/40 shrink-0">
+                        <div class="min-w-0">
+                            <h3 class="text-sm font-bold text-white truncate">Tanvir Ahmed</h3>
+                            <p class="text-xs font-mono text-neon truncate">Brand Lead // FMCG Campaigns</p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Client Card 2 -->
+                <article class="rounded-3xl bg-charcoal border border-white/10 hover:border-neon/40 p-6 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="text-neon text-xs tracking-wider">★★★★★</span>
+                            <span class="px-2.5 py-0.5 rounded-lg bg-white/[0.04] border border-white/10 text-[10px] font-mono uppercase text-zinc-400">Dynamic Reels</span>
+                        </div>
+                        <p class="text-sm text-zinc-300 leading-relaxed">
+                            “Every dynamic reel and billboard cut felt razor sharp. Zero wasted seconds, clean motion graphics, and super responsive communication from start to finish.”
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-5 border-t border-white/10 flex items-center gap-3.5">
+                        <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&amp;fit=crop&amp;w=240&amp;q=80" alt="Farhana Rahman — Creative Director" loading="lazy" onerror="this.src='https://placehold.co/200x200/14141a/22c55e?text=FR'" class="w-12 h-12 rounded-2xl object-cover border border-neon/40 shrink-0">
+                        <div class="min-w-0">
+                            <h3 class="text-sm font-bold text-white truncate">Farhana Rahman</h3>
+                            <p class="text-xs font-mono text-neon truncate">Creative Director // Digital Ads</p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Client Card 3 -->
+                <article class="rounded-3xl bg-charcoal border border-white/10 hover:border-neon/40 p-6 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="text-neon text-xs tracking-wider">★★★★★</span>
+                            <span class="px-2.5 py-0.5 rounded-lg bg-white/[0.04] border border-white/10 text-[10px] font-mono uppercase text-zinc-400">Real Estate</span>
+                        </div>
+                        <p class="text-sm text-zinc-300 leading-relaxed">
+                            “Our real estate showcases and property tours saw an immediate jump in inquiries. Binoy and the NXTCUT team nail the visual rhythm every single time.”
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-5 border-t border-white/10 flex items-center gap-3.5">
+                        <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&amp;fit=crop&amp;w=240&amp;q=80" alt="Rafiqul Islam — Media Producer" loading="lazy" onerror="this.src='https://placehold.co/200x200/14141a/22c55e?text=RI'" class="w-12 h-12 rounded-2xl object-cover border border-neon/40 shrink-0">
+                        <div class="min-w-0">
+                            <h3 class="text-sm font-bold text-white truncate">Rafiqul Islam</h3>
+                            <p class="text-xs font-mono text-neon truncate">Media Producer // Real Estate</p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Client Card 4 -->
+                <article class="rounded-3xl bg-charcoal border border-white/10 hover:border-neon/40 p-6 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="text-neon text-xs tracking-wider">★★★★★</span>
+                            <span class="px-2.5 py-0.5 rounded-lg bg-white/[0.04] border border-white/10 text-[10px] font-mono uppercase text-zinc-400">YouTube &amp; Film</span>
+                        </div>
+                        <p class="text-sm text-zinc-300 leading-relaxed">
+                            “Our AI short film series required tight storytelling and atmospheric sound design. NXTCUT delivered cinema-level edits that kept viewers watching till the end.”
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-5 border-t border-white/10 flex items-center gap-3.5">
+                        <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&amp;fit=crop&amp;w=240&amp;q=80" alt="Daniel Okafor — YouTube Producer" loading="lazy" onerror="this.src='https://placehold.co/200x200/14141a/22c55e?text=DO'" class="w-12 h-12 rounded-2xl object-cover border border-neon/40 shrink-0">
+                        <div class="min-w-0">
+                            <h3 class="text-sm font-bold text-white truncate">Daniel Okafor</h3>
+                            <p class="text-xs font-mono text-neon truncate">Executive Producer // YouTube</p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Client Card 5 -->
+                <article class="rounded-3xl bg-charcoal border border-white/10 hover:border-neon/40 p-6 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="text-neon text-xs tracking-wider">★★★★★</span>
+                            <span class="px-2.5 py-0.5 rounded-lg bg-white/[0.04] border border-white/10 text-[10px] font-mono uppercase text-zinc-400">Podcast &amp; Motion</span>
+                        </div>
+                        <p class="text-sm text-zinc-300 leading-relaxed">
+                            “Turning raw podcast clips into punchy animated reels used to take our team days. Now we hand the footage to NXTCUT and get viral-ready cuts in 48 hours.”
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-5 border-t border-white/10 flex items-center gap-3.5">
+                        <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&amp;fit=crop&amp;w=240&amp;q=80" alt="Nusrat Jahan — Content Strategist" loading="lazy" onerror="this.src='https://placehold.co/200x200/14141a/22c55e?text=NJ'" class="w-12 h-12 rounded-2xl object-cover border border-neon/40 shrink-0">
+                        <div class="min-w-0">
+                            <h3 class="text-sm font-bold text-white truncate">Nusrat Jahan</h3>
+                            <p class="text-xs font-mono text-neon truncate">Content Strategist // Podcast</p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Client Card 6 -->
+                <article class="rounded-3xl bg-charcoal border border-white/10 hover:border-neon/40 p-6 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="text-neon text-xs tracking-wider">★★★★★</span>
+                            <span class="px-2.5 py-0.5 rounded-lg bg-white/[0.04] border border-white/10 text-[10px] font-mono uppercase text-zinc-400">Jingle &amp; Commercial</span>
+                        </div>
+                        <p class="text-sm text-zinc-300 leading-relaxed">
+                            “High energy, bold colors, and beat-synced transitions that made our beverage campaign pop across social feeds. Easily our go-to editing partner.”
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-5 border-t border-white/10 flex items-center gap-3.5">
+                        <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&amp;fit=crop&amp;w=240&amp;q=80" alt="Mahmudul Hasan — Agency Account Director" loading="lazy" onerror="this.src='https://placehold.co/200x200/14141a/22c55e?text=MH'" class="w-12 h-12 rounded-2xl object-cover border border-neon/40 shrink-0">
+                        <div class="min-w-0">
+                            <h3 class="text-sm font-bold text-white truncate">Mahmudul Hasan</h3>
+                            <p class="text-xs font-mono text-neon truncate">Account Director // Brand Ads</p>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 5. PRICING & PACKAGES                                     -->
+        <!-- ========================================================= -->
+        <section id="pricing" class="max-w-6xl mx-auto px-4 sm:px-6 pt-24 sm:pt-32">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <p class="font-mono text-xs uppercase tracking-widest text-neon mb-2">03 // TRANSPARENT RATES</p>
+                <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">Packages Built for Velocity</h2>
+                <div class="inline-flex items-center gap-2 mt-4 px-4 py-1.5 rounded-full bg-neon/10 border border-neon/30 text-xs font-semibold text-neon">
+                    <span>⚡ INTRO OFFER: 50% OFF YOUR FIRST TEST CUT</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Plan 1 -->
+                <div class="rounded-3xl bg-charcoal border border-white/10 p-7 flex flex-col justify-between">
+                    <div>
+                        <span class="font-mono text-xs uppercase text-zinc-400">Starter</span>
+                        <h3 class="text-xl font-bold text-white mt-1">Short-Form Sprint</h3>
+                        <p class="text-zinc-400 text-sm mt-2">High-retention Reels, TikToks, or Shorts with dynamic captions &amp; SFX.</p>
+                        <div class="mt-6 flex items-baseline gap-1">
+                            <span class="text-4xl font-black text-white">$199</span>
+                            <span class="text-xs text-zinc-500">/ 5 reels</span>
+                        </div>
+                        <ul class="mt-6 space-y-3 text-sm text-zinc-300">
+                            <li class="flex items-center gap-2"><span class="text-neon">✓</span> 48-hour turnaround</li>
+                            <li class="flex items-center gap-2"><span class="text-neon">✓</span> Custom motion typography</li>
+                            <li class="flex items-center gap-2"><span class="text-neon">✓</span> Sound design &amp; color grade</li>
+                        </ul>
+                    </div>
+                    <a href="#contact" data-select-plan="Short-Form Reels" class="plan-cta mt-8 block text-center py-3 rounded-xl bg-white/[0.06] hover:bg-neon hover:text-matte border border-white/10 text-white font-semibold text-sm transition-all">
+                        Select Starter
+                    </a>
+                </div>
+
+                <!-- Plan 2 (Featured) -->
+                <div class="rounded-3xl bg-gradient-to-b from-neon/15 to-charcoal border border-neon/50 p-7 flex flex-col justify-between shadow-neon-sm relative">
+                    <span class="absolute -top-3 right-6 px-3 py-1 rounded-full bg-neon text-matte text-[11px] font-bold uppercase">Most Popular</span>
+                    <div>
+                        <span class="font-mono text-xs uppercase text-neon">Growth</span>
+                        <h3 class="text-xl font-bold text-white mt-1">Brand &amp; AI Campaign</h3>
+                        <p class="text-zinc-300 text-sm mt-2">Full-scale AI commercials, dynamic brand ads, and product launch films.</p>
+                        <div class="mt-6 flex items-baseline gap-1">
+                            <span class="text-4xl font-black text-white">$599</span>
+                            <span class="text-xs text-zinc-400">/ campaign</span>
+                        </div>
+                        <ul class="mt-6 space-y-3 text-sm text-zinc-200">
+                            <li class="flex items-center gap-2"><span class="text-neon">✓</span> Concept + AI visual generation</li>
+                            <li class="flex items-center gap-2"><span class="text-neon">✓</span> Broadcast-grade motion &amp; VFX</li>
+                            <li class="flex items-center gap-2"><span class="text-neon">✓</span> Multi-aspect delivery (16:9 &amp; 9:16)</li>
+                            <li class="flex items-center gap-2"><span class="text-neon">✓</span> Priority revisions</li>
+                        </ul>
+                    </div>
+                    <a href="#contact" data-select-plan="AI Brand Commercial" class="plan-cta mt-8 block text-center py-3 rounded-xl bg-neon hover:bg-green-400 text-matte font-bold text-sm transition-all shadow-neon-sm">
+                        Book Campaign
+                    </a>
+                </div>
+
+                <!-- Plan 3 -->
+                <div class="rounded-3xl bg-charcoal border border-white/10 p-7 flex flex-col justify-between">
+                    <div>
+                        <span class="font-mono text-xs uppercase text-zinc-400">Retainer</span>
+                        <h3 class="text-xl font-bold text-white mt-1">Dedicated Studio</h3>
+                        <p class="text-zinc-400 text-sm mt-2">Ongoing YouTube, Podcast, Real Estate &amp; agency post-production partner.</p>
+                        <div class="mt-6 flex items-baseline gap-1">
+                            <span class="text-4xl font-black text-white">$1,450</span>
+                            <span class="text-xs text-zinc-500">/ month</span>
+                        </div>
+                        <ul class="mt-6 space-y-3 text-sm text-zinc-300">
+                            <li class="flex items-center gap-2"><span class="text-neon">✓</span> Dedicated senior editor</li>
+                            <li class="flex items-center gap-2"><span class="text-neon">✓</span> Long-form + short-form mix</li>
+                            <li class="flex items-center gap-2"><span class="text-neon">✓</span> Direct Slack/WhatsApp channel</li>
+                        </ul>
+                    </div>
+                    <a href="#contact" data-select-plan="Monthly Retainer" class="plan-cta mt-8 block text-center py-3 rounded-xl bg-white/[0.06] hover:bg-neon hover:text-matte border border-white/10 text-white font-semibold text-sm transition-all">
+                        Start Retainer
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 6. QUICK BRIEF CONTACT FORM & DIRECT CONNECT              -->
+        <!-- ========================================================= -->
+        <section id="contact" class="max-w-6xl mx-auto px-4 sm:px-6 pt-24 sm:pt-32 pb-16">
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 items-stretch">
+                <!-- Left Column: Contact & Social Links -->
+                <aside class="lg:col-span-2 rounded-3xl bg-charcoal border border-white/10 p-6 sm:p-8 shadow-2xl flex flex-col justify-between gap-6">
+                    <div>
+                        <p class="text-sm text-zinc-400 leading-relaxed mb-6">
+                            Prefer a direct chat? Reach out anytime on WhatsApp, Email, LinkedIn, or Instagram to discuss your next edit or campaign.
+                        </p>
+
+                        <!-- Direct Contact Links -->
+                        <div class="space-y-3">
+                            <!-- WhatsApp -->
+                            <a href="https://wa.me/8801609600508" target="_blank" rel="noopener noreferrer" class="group flex items-center gap-3.5 p-3.5 rounded-2xl bg-matte border border-white/10 hover:border-neon/50 transition-all">
+                                <div class="w-10 h-10 rounded-xl bg-neon/10 text-neon group-hover:bg-neon group-hover:text-matte flex items-center justify-center transition-colors shrink-0">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.47 0 .1 5.37.1 11.96c0 2.11.55 4.17 1.6 5.98L0 24l6.23-1.63a11.9 11.9 0 005.83 1.49h.01c6.59 0 11.96-5.37 11.96-11.96 0-3.19-1.24-6.19-3.51-8.42zM12.07 21.84h-.01a9.9 9.9 0 01-5.04-1.38l-.36-.21-3.7.97.99-3.61-.24-.37a9.87 9.87 0 01-1.52-5.28c0-5.46 4.44-9.9 9.9-9.9 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 012.9 7c0 5.46-4.44 9.88-9.92 9.88zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"></path>
+                                    </svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-[11px] font-mono uppercase text-zinc-500">WhatsApp</p>
+                                    <p class="text-sm font-semibold text-white group-hover:text-neon transition-colors truncate">01609600508</p>
+                                </div>
+                            </a>
+
+                            <!-- Email -->
+                            <a href="mailto:binoyroy246@gmail.com" class="group flex items-center gap-3.5 p-3.5 rounded-2xl bg-matte border border-white/10 hover:border-neon/50 transition-all" target="_blank" rel="noopener noreferrer">
+                                <div class="w-10 h-10 rounded-xl bg-neon/10 text-neon group-hover:bg-neon group-hover:text-matte flex items-center justify-center transition-colors shrink-0">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                    </svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-[11px] font-mono uppercase text-zinc-500">Email</p>
+                                    <p class="text-sm font-semibold text-white group-hover:text-neon transition-colors truncate">binoyroy246@gmail.com</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Social Links Row: LinkedIn & Instagram -->
+                    <div class="pt-5 border-t border-white/10">
+                        <p class="text-[11px] font-mono uppercase text-zinc-500 mb-3">Connect on Social</p>
+                        <div class="grid grid-cols-2 gap-3">
+                            <a href="https://www.linkedin.com/in/binoy-roy-contact011/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white/[0.04] hover:bg-neon hover:text-matte border border-white/10 hover:border-neon text-zinc-200 text-xs font-semibold transition-all">
+                                <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M19 3a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h14m-.5 15.5v-5.3a3.26 3.26 0 00-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 011.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 001.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 00-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"></path>
+                                </svg>
+                                <span>LinkedIn</span>
+                            </a>
+                            <a href="https://www.instagram.com/binoy_roy193/?hl=en" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white/[0.04] hover:bg-neon hover:text-matte border border-white/10 hover:border-neon text-zinc-200 text-xs font-semibold transition-all">
+                                <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 01-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 017.8 2m-.2 2A3.6 3.6 0 004 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 003.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 011.25 1.25A1.25 1.25 0 0117.25 8 1.25 1.25 0 0116 6.75a1.25 1.25 0 011.25-1.25M12 7a5 5 0 015 5 5 5 0 01-5 5 5 5 0 01-5-5 5 5 0 015-5m0 2a3 3 0 00-3 3 3 3 0 003 3 3 3 0 003-3 3 3 0 00-3-3z"></path>
+                                </svg>
+                                <span>Instagram</span>
+                            </a>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Right Column: Quick Brief Form -->
+                <div class="lg:col-span-3 rounded-3xl bg-charcoal border border-white/10 p-6 sm:p-10 shadow-2xl">
+                    <div class="mb-8">
+                        <p class="font-mono text-xs uppercase tracking-widest text-neon mb-2">04 // START A PROJECT</p>
+                        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">Send a Quick Brief</h2>
+                        <p class="text-zinc-400 text-sm sm:text-base mt-2">Tell us what you are building and we will reply with a custom timeline within 12 hours.</p>
+                    </div>
+
+                    <form id="briefForm" class="space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div>
+                                <label for="clientName" class="block text-xs font-mono uppercase text-zinc-400 mb-2">Your Name</label>
+                                <input id="clientName" type="text" required="" placeholder="Alex Rivera" class="w-full px-4 py-3 rounded-xl bg-matte border border-white/10 focus:border-neon focus:outline-none text-sm text-white placeholder-zinc-600">
+                            </div>
+                            <div>
+                                <label for="clientEmail" class="block text-xs font-mono uppercase text-zinc-400 mb-2">Email Address</label>
+                                <input id="clientEmail" type="email" required="" placeholder="alex@brand.com" class="w-full px-4 py-3 rounded-xl bg-matte border border-white/10 focus:border-neon focus:outline-none text-sm text-white placeholder-zinc-600">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="projectType" class="block text-xs font-mono uppercase text-zinc-400 mb-2">Project Type</label>
+                            <select id="projectType" class="w-full px-4 py-3 rounded-xl bg-matte border border-white/10 focus:border-neon focus:outline-none text-sm text-white">
+                                <option value="AI Brand Commercial">AI Brand Commercial</option>
+                                <option value="Short-Form Reels">Short-Form Reels / Dynamic Ads</option>
+                                <option value="Real Estate Showcase">Real Estate Showcase</option>
+                                <option value="Podcast &amp; Animation">Podcast &amp; Animation</option>
+                                <option value="YouTube / Short Film">YouTube / Short Film</option>
+                                <option value="Monthly Retainer">Monthly Retainer</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="projectNotes" class="block text-xs font-mono uppercase text-zinc-400 mb-2">Project Details &amp; Footage Link</label>
+                            <textarea id="projectNotes" rows="4" required="" placeholder="Share your concept, target platform, or Google Drive footage link..." class="w-full px-4 py-3 rounded-xl bg-matte border border-white/10 focus:border-neon focus:outline-none text-sm text-white placeholder-zinc-600"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-neon hover:bg-green-400 text-matte font-bold text-sm transition-all shadow-neon-sm hover:shadow-neon active:scale-95">
+                            Send Brief to NXTCUT
+                        </button>
+                    </form>
+
+                    <!-- Form Success State -->
+                    <div id="briefSuccess" class="hidden rounded-2xl bg-neon/10 border border-neon/30 p-8 text-center">
+                        <div class="w-12 h-12 rounded-full bg-neon text-matte flex items-center justify-center mx-auto mb-4 font-bold text-xl">✓</div>
+                        <h3 class="text-xl font-bold text-white">Brief Received, <span id="submittedName" class="text-neon">Creator</span>!</h3>
+                        <p class="text-zinc-300 text-sm mt-2">Our post-production team is reviewing your request and will get back to you shortly.</p>
+                        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                            <a href="https://wa.me/8801609600508" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl bg-neon hover:bg-green-400 text-matte text-xs font-bold transition-all">
+                                Chat on WhatsApp
+                            </a>
+                            <button id="resetFormBtn" type="button" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold transition-all">
+                                Send Another Brief
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 py-10 px-4 sm:px-6 text-xs text-zinc-500">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="font-mono">© 2026 NXTCUT STUDIO — SHARP CUTS. ZERO DEAD SPACE.</p>
+            <div class="flex flex-wrap items-center justify-center gap-4 font-mono text-zinc-400">
+                <a href="https://wa.me/8801609600508" target="_blank" rel="noopener noreferrer" class="hover:text-neon transition-colors">WhatsApp: 01609600508</a>
+                <span class="text-white/15">•</span>
+                <a href="mailto:binoyroy246@gmail.com" class="hover:text-neon transition-colors" target="_blank" rel="noopener noreferrer">binoyroy246@gmail.com</a>
+                <span class="text-white/15">•</span>
+                <a href="https://www.linkedin.com/in/binoy-roy-contact011/" target="_blank" rel="noopener noreferrer" class="hover:text-neon transition-colors">LinkedIn</a>
+                <span class="text-white/15">•</span>
+                <a href="https://www.instagram.com/binoy_roy193/?hl=en" target="_blank" rel="noopener noreferrer" class="hover:text-neon transition-colors">Instagram</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- NETLIFY DROP ZIP EXPORTER (AUTO-REMOVED FROM EXPORTED ZIP) -->
+    <!-- ========================================================= -->
+    
+
+    <!-- ========================================================= -->
+    <!-- FIXED BOTTOM LIVE SCROLL-SYNCED TIMELINE BAR              -->
+    <!-- ========================================================= -->
+    <div class="fixed bottom-0 inset-x-0 z-40 glass-panel border-t border-white/10 px-4 sm:px-6 py-2.5">
+        <div class="max-w-6xl mx-auto flex items-center gap-4">
+            <div class="flex items-center gap-2 shrink-0">
+                <span class="w-2 h-2 rounded-full bg-neon animate-pulse"></span>
+                <span id="timecodeDisplay" class="font-mono text-xs text-neon font-semibold tracking-wider">00:01:00:00</span>
+            </div>
+            <div class="relative flex-1 h-2 rounded-full bg-white/5 overflow-hidden timeline-ticks">
+                <div id="timelineProgress" class="h-full bg-neon rounded-full transition-[width] duration-75" style="width: 100%;"></div>
+            </div>
+            <span class="hidden sm:inline font-mono text-[11px] text-zinc-500 shrink-0">24 FPS // MASTER SEQ</span>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- LIGHTBOX VIDEO MODAL (GOOGLE DRIVE PREVIEW IFRAME)        -->
+    <!-- ========================================================= -->
+    <div id="videoModal" class="modal-backdrop fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 hidden-modal">
+        <div class="relative w-full max-w-5xl bg-charcoal border border-white/15 rounded-3xl overflow-hidden shadow-2xl flex flex-col">
+            <!-- Modal Header -->
+            <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-white/10">
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2 mb-0.5">
+                        <span id="modalVideoCategory" class="px-2.5 py-0.5 rounded-md bg-neon/15 border border-neon/30 text-[11px] font-mono uppercase text-neon">AI Brand Projects</span>
+                        <span id="modalVideoPosition" class="text-[11px] font-mono text-zinc-500">12 / 84</span>
+                    </div>
+                    <h3 id="modalVideoTitle" class="text-base sm:text-lg font-bold text-white truncate">Ray Animated Content v3</h3>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <!-- Previous / Next Video Buttons -->
+                    <button id="prevVideoBtn" type="button" aria-label="Previous Video" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-semibold text-zinc-200 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                        <span class="hidden sm:inline">Prev</span>
+                    </button>
+                    <button id="nextVideoBtn" type="button" aria-label="Next Video" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-semibold text-zinc-200 transition-colors">
+                        <span class="hidden sm:inline">Next</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </button>
+
+                    <!-- Open in Drive External Link -->
+                    <a id="openInDriveLink" href="https://drive.google.com/file/d/1iDGXRbXmaxnv1K2zXqJD8YuGMa7mOzFn/view" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-neon/15 hover:bg-neon text-neon hover:text-matte border border-neon/30 text-xs font-semibold transition-all">
+                        <span>Open in Drive</span>
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"></path>
+                        </svg>
+                    </a>
+
+                    <!-- Close Button -->
+                    <button id="closeVideoModal" type="button" aria-label="Close Video Modal" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 text-zinc-300 hover:text-white transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Drive Iframe Player Container -->
+            <div id="modalIframeContainer" class="bg-black aspect-video w-full"></div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- LIGHTBOX IMAGE MODAL                                      -->
+    <!-- ========================================================= -->
+    <div id="imageModal" class="modal-backdrop hidden-modal fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="relative max-w-4xl w-full bg-charcoal border border-white/15 rounded-3xl overflow-hidden shadow-2xl">
+            <button id="closeImageModal" type="button" aria-label="Close Image Modal" class="absolute top-4 right-4 z-10 p-2 rounded-xl bg-matte/80 hover:bg-neon hover:text-matte text-white transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+            <img id="modalImageSrc" src="" alt="Gallery preview" class="w-full max-h-[78vh] object-contain bg-black">
+            <div class="px-5 py-3.5 border-t border-white/10">
+                <p id="modalImageCaption" class="text-sm text-zinc-300 font-medium"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- INTERACTIVE JAVASCRIPT                                    -->
+    <!-- ========================================================= -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            /* -------------------------------------------------------
+               1. MOBILE MENU TOGGLE
+            ------------------------------------------------------- */
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+                mobileMenu.classList.toggle('flex');
+            });
+
+            mobileNavLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                    mobileMenu.classList.remove('flex');
+                });
+            });
+
+            /* -------------------------------------------------------
+               2. LIVE SCROLL-SYNCED TIMELINE TIMECODE (24 FPS)
+            ------------------------------------------------------- */
+            const timecodeDisplay = document.getElementById('timecodeDisplay');
+            const timelineProgress = document.getElementById('timelineProgress');
+
+            const pad2 = (n) => String(Math.floor(n)).padStart(2, '0');
+
+            function updateTimeline() {
+                const scrollTop = window.scrollY || document.documentElement.scrollTop;
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const progress = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
+
+                // Map full page scroll to a 60-second sequence at 24fps (1440 frames)
+                const totalFrames = Math.floor(progress * 60 * 24);
+                const frames = totalFrames % 24;
+                const totalSeconds = Math.floor(totalFrames / 24);
+                const seconds = totalSeconds % 60;
+                const minutes = Math.floor(totalSeconds / 60);
+
+                timecodeDisplay.textContent = `00:${pad2(minutes)}:${pad2(seconds)}:${pad2(frames)}`;
+                timelineProgress.style.width = `${(progress * 100).toFixed(2)}%`;
+            }
+
+            window.addEventListener('scroll', updateTimeline, { passive: true });
+            window.addEventListener('resize', updateTimeline);
+            updateTimeline();
+
+            /* -------------------------------------------------------
+               2.5. LIVE MOTION BACKGROUND (SUBTLE PARTICLES & LINES)
+            ------------------------------------------------------- */
+            const bgCanvas = document.getElementById('liveBgCanvas');
+            if (bgCanvas) {
+                const ctx = bgCanvas.getContext('2d');
+                let particles = [];
+                let width = 0;
+                let height = 0;
+                const pointer = { x: -9999, y: -9999 };
+
+                function resizeBgCanvas() {
+                    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    width = window.innerWidth;
+                    height = window.innerHeight;
+                    bgCanvas.width = Math.floor(width * dpr);
+                    bgCanvas.height = Math.floor(height * dpr);
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                    // Scale particle count cleanly for mobile vs desktop
+                    const targetCount = Math.min(Math.max(Math.floor((width * height) / 26000), 22), 55);
+                    particles = Array.from({ length: targetCount }, () => ({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        vx: (Math.random() - 0.5) * 0.35,
+                        vy: (Math.random() - 0.5) * 0.35,
+                        r: Math.random() * 1.8 + 0.8,
+                        isNeon: Math.random() > 0.45,
+                        alpha: Math.random() * 0.45 + 0.18
+                    }));
+                }
+
+                window.addEventListener('resize', resizeBgCanvas);
+                window.addEventListener('mousemove', (e) => {
+                    pointer.x = e.clientX;
+                    pointer.y = e.clientY;
+                }, { passive: true });
+                window.addEventListener('mouseleave', () => {
+                    pointer.x = -9999;
+                    pointer.y = -9999;
+                });
+
+                function animateLiveBg() {
+                    ctx.clearRect(0, 0, width, height);
+
+                    // Draw subtle connecting lines between nearby particles
+                    for (let i = 0; i < particles.length; i++) {
+                        const p = particles[i];
+                        p.x += p.vx;
+                        p.y += p.vy;
+
+                        // Wrap seamlessly around viewport edges
+                        if (p.x < -10) p.x = width + 10;
+                        if (p.x > width + 10) p.x = -10;
+                        if (p.y < -10) p.y = height + 10;
+                        if (p.y > height + 10) p.y = -10;
+
+                        // Gentle pointer connection
+                        const dxMouse = p.x - pointer.x;
+                        const dyMouse = p.y - pointer.y;
+                        const distMouse = Math.hypot(dxMouse, dyMouse);
+                        if (distMouse < 150) {
+                            ctx.beginPath();
+                            ctx.strokeStyle = `rgba(34, 197, 94, ${(1 - distMouse / 150) * 0.18})`;
+                            ctx.lineWidth = 0.8;
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(pointer.x, pointer.y);
+                            ctx.stroke();
+                        }
+
+                        for (let j = i + 1; j < particles.length; j++) {
+                            const p2 = particles[j];
+                            const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                            if (dist < 130) {
+                                ctx.beginPath();
+                                ctx.strokeStyle = `rgba(34, 197, 94, ${(1 - dist / 130) * 0.1})`;
+                                ctx.lineWidth = 0.6;
+                                ctx.moveTo(p.x, p.y);
+                                ctx.lineTo(p2.x, p2.y);
+                                ctx.stroke();
+                            }
+                        }
+
+                        // Draw particle dot
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fillStyle = p.isNeon
+                            ? `rgba(34, 197, 94, ${p.alpha})`
+                            : `rgba(244, 244, 245, ${p.alpha * 0.55})`;
+                        ctx.fill();
+                    }
+
+                    requestAnimationFrame(animateLiveBg);
+                }
+
+                resizeBgCanvas();
+                animateLiveBg();
+            }
+
+            /* -------------------------------------------------------
+               3. COMPLETE PORTFOLIO DATA (ALL 84 GOOGLE DRIVE VIDEOS)
+            ------------------------------------------------------- */
+            const VIDEOS = [
+                // AI Brand Projects (39 videos)
+                { id: '167AjoFdhyxcBNJJMifmQp3QUKqbYuy5b', title: 'Glitter (1)', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '149gjU1Rw6qWxCJ5C0ErHsSAKenIfviqH', title: 'Glitter Ramadan', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1130tWeBUHl35fSuyKBYxQS0ATn4-sBY3', title: 'Glitter Ramadan 2', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1Dgl2A1Nh2rSM8kiah-avbQZqwS_f6hgj', title: "Stay Safe Women's Day", category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1ewSIV0R_HN7SWfvb9HPW3Q5dZW33fv-K', title: 'Stay Safe Ramadan', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1FAbWRWEllYuGzuNlNZrt2e6YA6FIX6a9', title: 'Stay Safe', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1blpCuq1LtG3rVNgnr0jU9IRNcB5iwaTs', title: 'Stay Safe 26 March', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1PFT0ntnUbOAPbXlKEOY360pesj-F-8Bg', title: 'Livan', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1OL81wReBbkDU-6j13Lc0OxYlosPbJUkW', title: 'Livana Ramadan', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1KyIIOemc1kOhPBE0bC1moPcxyjv6fssi', title: 'Kidstar Ramadan (AI Content) v4', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1ayFtPVbhVls1Lr3CuF4rcN2MT0BvjW1q', title: "RAY Women's Day Content", category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1iDGXRbXmaxnv1K2zXqJD8YuGMa7mOzFn', title: 'Ray Animated Content v3', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1xuQtYmz_7O8XdsMIv0Q1Ji6FxoqBz6Dj', title: 'Pran Fruit Drink AI Content #6 (v2)', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1MkMfhTEAcCYNWBraWwG98AH1pnvG746c', title: 'Cheer UP AI Content Idea 5 (v6)', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1yCQ28DzolBzTNN_jaDcJ6tJ5jN5Mqapq', title: 'Pran Fruit Drink AI Content #1 (v4)', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1kzw-DPzEicwYL5ljRm7CwslWm04NKq66', title: 'Pran Fruit Drink AI Content #3 (v3)', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1r2WhKdKJgl-UKZIcNRKldy1SDQizXKuk', title: 'Joom Ganer Ashor v4', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1KelOgyg8XHpQ4CumBgHQGWneDMLhDkNu', title: 'Cheer UP AI Content Idea 3 (v8)', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1TNvkvracYfL8gU7PRgVrT9TCu7QX-cQP', title: 'AI Brand Scene 6', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1Spl1ZWG-Q6FxBsHZDcGS1ZonFMGigEg5', title: 'Ray Always New Clothes', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '13y0XdfbQZw79XfRQPLp53mK9LfOsjCYh', title: 'Kickout TV Cartoon AI Content v5', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '17e6kFbl2R_svZ7Kz6U5AQCPRAJWVwg7Q', title: 'Mithai Quantum Leap Jan 2026 (v6)', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1l72Ez7PeiOXO_XLbs1wDfWWIWeTayUsA', title: 'Glitter Winter Sickness v5', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1CKIqB4DAge7RXFqghlAZR4XYOitc2Awv', title: 'Glitter Winter Shopping v2', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1X5XBOWeYcqg7xxQM3i6YjjAGuEB_xOBx', title: 'Bull Dozer AI Content (Idea 3) v3', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1fHSO3Q8oR7Jsen7-igX8V_3nG1ZolMwW', title: 'Joom Coil Goyal Ghor AI Content v4', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1GzZj5BjNe_szW7lLFRdmRSzlILPKmcbi', title: 'Stay Safe Hiking v7', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1TMyooh5-HYi_lzr0jHOAtM0qwndI9M64', title: 'রাত জেগে প্রোগ্রামিং Bull Dozer AI Content (Idea 7)', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1tzJGNdrlKBZm806y7UnQgjZltviVSJDI', title: 'Ray Heavy Cloth Wash v6', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1q1F_fsgebrx_G4fHqhD1_QJgH5dXzSSd', title: 'Glitter Winter Content v2', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1NZ-0SQwC9mQkKnpRZIueqIhnFoP1y75V', title: 'Cheer UP AI Content Idea 3 (v1)', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1CkI24iVOHqP0V5XVcIAL-MlASV3rLfVH', title: 'Swift Human Commode January v3', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1s9CV_cJhxto0H3Hbd3GHtYcXx01IXmz6', title: "Baby's Sound Sleep in Winter AI Content v4", category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1bwMxbMWZm2SCQDXM9gqGrkX-kBGmFntQ', title: 'Ray Sara Bangla Happy New Year AI Content v18', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1k-ZrxGrVOyU3gFyfmUOK3h0_4FY7Gz__', title: 'Pran Fruit Drink AI Content #2 (v6)', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1jya9S8yfrJb2_GbWV64QMsKj2b1cSwXl', title: 'Pran AI #5 (v6)', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1Beb8pnSLLcQSUHjhuyaHIWBD_nrMXfvL', title: 'Tomar Jotne Kidstar AI + Dynamic v5', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '1ClXPmtiH-cLTXeGJLmtUEE8RUBA3L9Xr', title: 'Bull Dozer - Hiking', category: 'ai-brand', folderName: 'AI Brand Projects' },
+                { id: '11szYi9HwO0AnAFa8Xui1a40hdamMRJeD', title: 'AI Brand Commercial v3', category: 'ai-brand', folderName: 'AI Brand Projects' },
+
+                // Brand Dynamic (25 videos)
+                { id: '1gB0Qefyu1VeeE7B_-4EYwSge5KKsXTJV', title: 'Livana Wedding', category: 'brand-dynamic', folderName: 'Brand Dynamic' },
+                { id: '1QFsAJLV5s0fZBk__FlOdVDN25nl7iYft', title: "Baby's Favorite Person Kidstar AI Content v7", category: 'brand-dynamic', folderName: 'Brand Dynamic' },
+                { id: '1HqunBlbuV7mqxSAI_kBlksWaNPrMAPHK', title: 'KickOut Content Dynamic (Idea 3) v2', category: 'brand-dynamic', folderName: 'Brand Dynamic' },
+                { id: '1_hH-bVfC4mjVND-NmPDGaazw7mxqyPur', title: 'Joom Coil Content Dynamic (Idea 5) v11', category: 'brand-dynamic', folderName: 'Brand Dynamic' },
+                { id: '1_ei76pDIvP_VnXYAD6Iw8zkRsbVpOCfO', title: 'KickOut Content Dynamic (Idea 2) v11', category: 'brand-dynamic', folderName: 'Brand Dynamic' },
+                { id: '1tQBQZmGEv5h5pi8UMNIhSvVslWTYoXAT', title: 'Cheer UP Happy New Year Dynamic v3', category: 'brand-dynamic', folderName: 'Brand Dynamic' },
+                { id: '1Q5Eu8eppV2__jKwzSysBrO3kYPyCRWc8', title: 'Ray Dynamic v4 (Bright)', category: 'brand-dynamic', folderName: 'Brand Dynamic' },
+                { id: '1CemIpixYo7mDJiieLY0HmZyqfQcN6Icq', title: "Mother's Checklist for Baby Care Dynamic v3", category: 'brand-dynamic', folderName: 'Brand Dynamic' },
+                { id: '1nQ2MlK2ZVs32knSz-rI521m2D346s4IJ', title: 'Kidstar Furti Mood On Dynamic + AI v4', category: 'brand-dynamic', folderName: 'Brand Dynamic' },
+                { id: '1YO0taBBcndPwvhYQ0yTK2nUOIbHUy8L4', title: 'Facebook Content Dynamic v6', category: 'brand-dynamic', folderName: 'Brand Dynamic' },
+                { id: '1mLjTaGe3dyy_eBzoF-Uvz5SbQ-8V9nur', title: 'Cheer UP Happy Dynamic v10', category: 'brand-dynamic', folderName: 'Brand Dynamic' },
+                { id: '1z41OkP2LdkUrq9v-X6QANT5yq9h69yYw', title: "Baby's Skin Care in Winter Dynamic", category: 'brand-dynamic', folderName: 'Brand Dynamic' },
+                { id: '1dmIQ9ySo6TJT2xF6Ky0wm4oHHX_ptt1y', title: 'Ray Billboard Content Dynamic AI v12', category: 'brand-dynamic', folderName: 'Brand Dynamic' },
+                { id: '1ye-whbs11pmvVHlN8GX6Dk6EeNaHxLC9', title: 'Glitter Billboard Content AI v6', category: 'brand-dynamic', folderName: 'Brand Dynamic' },
+                { id: '1tueDSL6844PhzYp6qP4ER9eMhg5WtYem', title: "Kidstar Baby's Day Out Dynamic v4", category: 'brand-dynamic', folderName: 'Brand Dynamic' },
+                { id: '1pvP6IIPZl1ZKtKP3hmNpNynsTMWtl5rd', title: 'A Day with Kidstar Dynamic v6', category: 'brand-dynamic', folderName: 'Brand Dynamic' },
+                { id: '1zxVURrHpCukiwUG7D4rIqzFlp3rrX7dq', title: 'Kidstar Baby Diaper Dynamic v4', category: 'brand-dynamic', folderName: 'Brand Dynamic' },
+                { id: '1am1Ld4ds1L7Bvss4f9iA_lGCf6PvU8Uy', title: 'Cheer UP Happy Dynamic v11', category: 'brand-dynamic', folderName: 'Brand Dynamic' },
+                { id: '1ejdypROTMUMvU0HJM6YCPmoeOGpM-M7W', title: 'Kick-Out Dynamic v17', category: 'brand-dynamic', folderName: 'Brand Dynamic' },
+                { id: '1Uz2BdhRc3pBMjWhS2p-IRceo_V32119F', title: 'Cheer UP ChatGPT Dynamic v13', category: 'brand-dynamic', folderName: 'Brand Dynamic' },
+                { id: '1MBL3ieiRan0PLbLQ_jbT5TPL3VBQK7Ku', title: 'Cheer UP Dynamic v6', category: 'brand-dynamic', folderName: 'Brand Dynamic' },
+                { id: '1kiutbGYM0yMBgqAbMSiOb9ijbKSqnN9G', title: 'Mood Meter Dynamic', category: 'brand-dynamic', folderName: 'Brand Dynamic' },
+                { id: '1Kv9qFChRYktwSB7bupmdDVCLLoOAQZle', title: 'Kick-Out Dynamic v6', category: 'brand-dynamic', folderName: 'Brand Dynamic' },
+                { id: '1C05No3jqCPpw2Z5q0g9G1ZV8en_eJTzk', title: 'Bliss Air Freshener Dynamic v1', category: 'brand-dynamic', folderName: 'Brand Dynamic' },
+                { id: '1XtaJMy7OBZljYNODZm6e8t3I7FXOXq4y', title: 'Ray Dynamic v8', category: 'brand-dynamic', folderName: 'Brand Dynamic' },
+
+                // Real Estate (10 videos)
+                { id: '1nJDsc7v7CBhUTWm4YfbryhGl9mtQZHjD', title: 'Real Estate Site', category: 'real-estate', folderName: 'Real Estate' },
+                { id: '1_UJqHHVrXtirJsFb2sXxwblxywzfdVpj', title: 'Real Estate Comp 8', category: 'real-estate', folderName: 'Real Estate' },
+                { id: '1gHVRbtG0evrS1AXXpZ4RJtsFPXUNRlj-', title: 'Real Estate Comp 4', category: 'real-estate', folderName: 'Real Estate' },
+                { id: '1P4lmtj1MPPV8xGf_Lexwnf4eZ66aCMBW', title: 'Real Estate Comp 5', category: 'real-estate', folderName: 'Real Estate' },
+                { id: '1t1-82_zUPFIfd_39k-UY7K6xZZbuItgw', title: 'Real Estate Comp 3', category: 'real-estate', folderName: 'Real Estate' },
+                { id: '1XzBkHx5SEZUvXONMHvpdXh3CXe0snnlA', title: 'Real Estate Comp 1', category: 'real-estate', folderName: 'Real Estate' },
+                { id: '1m4vZIQGgi9KWtkDaA4ebGFKSLH4B-eon', title: 'Real Estate Comp 0', category: 'real-estate', folderName: 'Real Estate' },
+                { id: '1KterTbBZW8gSNJS5SI7rVIxsw2rnak-C', title: 'Real Estate Comp 6', category: 'real-estate', folderName: 'Real Estate' },
+                { id: '1PtY2WLKviVM5_D_xppdQ-hmx673XBrYH', title: 'Real Estate Comp 7', category: 'real-estate', folderName: 'Real Estate' },
+                { id: '1ffQmNmuu6t3xVILgNsQ_KaXIIjSr7kWp', title: 'Real Estate Comp 2', category: 'real-estate', folderName: 'Real Estate' },
+
+                // Podcast & Animation (5 videos)
+                { id: '16KFHNG89nsj3yJGKvl20QXPMu-AZJjjv', title: 'Fact Type Content Comp 2', category: 'podcast-animation', folderName: 'Podcast & Animation' },
+                { id: '1TVaKQXO5CbcD4sr9eGtFWF3AXw9516dM', title: 'Podcast Comp 2', category: 'podcast-animation', folderName: 'Podcast & Animation' },
+                { id: '1GsdpJN1-X9CChv5Xqzj8bKUyMnRm8TW4', title: 'Fact Type Content Comp 1', category: 'podcast-animation', folderName: 'Podcast & Animation' },
+                { id: '1sNUE5Ymwep1usSZ9OHD6X50Fvks0mmNB', title: 'Podcast Comp 1', category: 'podcast-animation', folderName: 'Podcast & Animation' },
+                { id: '1lsFkOHBigdy2oYvtmMfDBGLari5Rcprn', title: 'Fact Type Content Comp 3', category: 'podcast-animation', folderName: 'Podcast & Animation' },
+
+                // YouTube & Short Films (3 videos)
+                { id: '1VdVKSjj0QFI8Jf8ttnn9KpqpWeA0juqv', title: 'African Short Film (Part 2)', category: 'youtube-films', folderName: 'YouTube & Short Films' },
+                { id: '1LJWLfH0hEmiQP9DQJEHiIxlSTYqlpqI_', title: 'African Short Film Titled', category: 'youtube-films', folderName: 'YouTube & Short Films' },
+                { id: '120PLnxSM87HyEuLGyZdd7nekWZx3SYZj', title: 'YouTube Draft Project', category: 'youtube-films', folderName: 'YouTube & Short Films' },
+
+                // Sunkist (2 videos)
+                { id: '1DX_vCMJsJtDUAkf6LlnpRiQjMA2ZOlBC', title: 'Sunkies in the SKY', category: 'sunkist', folderName: 'Sunkist' },
+                { id: '1mOhJzgFcqOajKE3d-UlT0Oxauc1kY1uQ', title: 'Sunkist Jingle Content', category: 'sunkist', folderName: 'Sunkist' },
+            ];
+
+            const CATEGORIES = [
+                { key: 'all', label: 'All' },
+                { key: 'ai-brand', label: 'AI Brand Projects' },
+                { key: 'brand-dynamic', label: 'Brand Dynamic' },
+                { key: 'real-estate', label: 'Real Estate' },
+                { key: 'podcast-animation', label: 'Podcast & Animation' },
+                { key: 'youtube-films', label: 'YouTube & Short Films' },
+                { key: 'sunkist', label: 'Sunkist' },
+            ];
+
+            /* -------------------------------------------------------
+               4. HERO SHOWREEL QUICK-SWITCH & DYNAMIC DRIVE PREVIEW
+            ------------------------------------------------------- */
+            const HERO_REELS = [
+                { id: '1mOhJzgFcqOajKE3d-UlT0Oxauc1kY1uQ', title: 'Sunkist Jingle Content', badge: 'NXTCUT SHOWREEL // SUNKIST JINGLE', category: 'Sunkist' },
+                { id: '1bwMxbMWZm2SCQDXM9gqGrkX-kBGmFntQ', title: 'Ray Sara Bangla Happy New Year AI Content v18', badge: 'NXTCUT SHOWREEL // RAY HAPPY NEW YEAR AI', category: 'AI Brand Projects' },
+                { id: '1nJDsc7v7CBhUTWm4YfbryhGl9mtQZHjD', title: 'Real Estate Site', badge: 'NXTCUT SHOWREEL // REAL ESTATE SITE', category: 'Real Estate' },
+            ];
+
+            let activeHeroIndex = 0;
+            const heroReelPills = document.querySelectorAll('.hero-reel-pill');
+            const heroBadgeTitle = document.getElementById('heroBadgeTitle');
+            const heroOverlayTitle = document.getElementById('heroOverlayTitle');
+            const heroOverlayCategory = document.getElementById('heroOverlayCategory');
+            const heroThumbImg = document.getElementById('heroThumbImg');
+            const heroFallbackBg = document.getElementById('heroFallbackBg');
+            const heroPosterLayer = document.getElementById('heroPosterLayer');
+            const heroIframeContainer = document.getElementById('heroIframeContainer');
+
+            heroThumbImg.addEventListener('error', () => {
+                heroThumbImg.classList.add('hidden');
+                heroFallbackBg.classList.remove('hidden');
+            });
+
+            function selectHeroReel(index) {
+                activeHeroIndex = index;
+                const reel = HERO_REELS[index];
+
+                // Reset iframe so switching stops previous audio
+                heroIframeContainer.innerHTML = '';
+                heroIframeContainer.classList.add('hidden');
+                heroPosterLayer.classList.remove('hidden');
+
+                // Update UI labels & thumbnail
+                heroBadgeTitle.textContent = reel.badge;
+                heroOverlayTitle.textContent = reel.title;
+                heroOverlayCategory.textContent = reel.category;
+                heroFallbackBg.classList.add('hidden');
+                heroThumbImg.classList.remove('hidden');
+                heroThumbImg.src = `https://drive.google.com/thumbnail?id=${reel.id}&sz=w1600`;
+
+                // Update active pill styling
+                heroReelPills.forEach((pill, i) => {
+                    if (i === index) {
+                        pill.classList.add('bg-neon', 'text-matte', 'shadow-neon-sm', 'font-semibold');
+                        pill.classList.remove('bg-white/[0.05]', 'text-zinc-300', 'border', 'border-white/10', 'font-medium');
+                    } else {
+                        pill.classList.remove('bg-neon', 'text-matte', 'shadow-neon-sm', 'font-semibold');
+                        pill.classList.add('bg-white/[0.05]', 'text-zinc-300', 'border', 'border-white/10', 'font-medium');
+                    }
+                });
+            }
+
+            heroReelPills.forEach(pill => {
+                pill.addEventListener('click', () => {
+                    selectHeroReel(Number(pill.dataset.heroIndex));
+                });
+            });
+
+            heroPosterLayer.addEventListener('click', () => {
+                const reel = HERO_REELS[activeHeroIndex];
+                heroPosterLayer.classList.add('hidden');
+                heroIframeContainer.classList.remove('hidden');
+                heroIframeContainer.innerHTML = `<iframe src="https://drive.google.com/file/d/${reel.id}/preview" class="w-full h-full border-0" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+            });
+
+            /* -------------------------------------------------------
+               5. FILTERABLE 84-VIDEO SHOWCASE + SEARCH + PAGINATION
+            ------------------------------------------------------- */
+            const filterTabsContainer = document.getElementById('filterTabsContainer');
+            const videoGrid = document.getElementById('videoGrid');
+            const videoSearchInput = document.getElementById('videoSearchInput');
+            const resultsCountText = document.getElementById('resultsCountText');
+            const emptySearchState = document.getElementById('emptySearchState');
+            const clearSearchBtn = document.getElementById('clearSearchBtn');
+            const paginationControls = document.getElementById('paginationControls');
+            const loadMoreBtn = document.getElementById('loadMoreBtn');
+            const showAllBtn = document.getElementById('showAllBtn');
+
+            let activeCategory = 'all';
+            let searchQuery = '';
+            let visibleCount = 12;
+            let currentFilteredVideos = [];
+
+            function getCategoryCount(catKey) {
+                if (catKey === 'all') return VIDEOS.length;
+                return VIDEOS.filter(v => v.category === catKey).length;
+            }
+
+            function renderFilterTabs() {
+                filterTabsContainer.innerHTML = '';
+                CATEGORIES.forEach(cat => {
+                    const count = getCategoryCount(cat.key);
+                    const isActive = activeCategory === cat.key;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.dataset.filter = cat.key;
+                    btn.className = isActive
+                        ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-neon text-matte shadow-neon-sm inline-flex items-center gap-2'
+                        : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-white/[0.04] text-zinc-300 hover:bg-white/10 border border-white/10 inline-flex items-center gap-2';
+
+                    btn.innerHTML = `
+                        <span>${cat.label}</span>
+                        <span class="px-1.5 py-0.5 rounded-md text-[11px] font-mono ${isActive ? 'bg-matte/20 text-matte' : 'bg-white/10 text-zinc-400'}">${count}</span>
+                    `;
+
+                    btn.addEventListener('click', () => {
+                        activeCategory = cat.key;
+                        // Show 12 initially for "All", or show all immediately for smaller categories
+                        visibleCount = cat.key === 'all' ? 12 : VIDEOS.length;
+                        renderFilterTabs();
+                        renderVideoGrid();
+                    });
+
+                    filterTabsContainer.appendChild(btn);
+                });
+            }
+
+            function escapeHtml(str) {
+                return str.replace(/[&<>"']/g, (m) => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                }[m]));
+            }
+
+            function renderVideoGrid() {
+                const q = searchQuery.trim().toLowerCase();
+                currentFilteredVideos = VIDEOS.filter(video => {
+                    const matchesCategory = activeCategory === 'all' || video.category === activeCategory;
+                    const matchesSearch = !q ||
+                        video.title.toLowerCase().includes(q) ||
+                        video.folderName.toLowerCase().includes(q);
+                    return matchesCategory && matchesSearch;
+                });
+
+                videoGrid.innerHTML = '';
+
+                if (currentFilteredVideos.length === 0) {
+                    emptySearchState.classList.remove('hidden');
+                    paginationControls.classList.add('hidden');
+                    resultsCountText.textContent = 'Showing 0 videos';
+                    return;
+                }
+
+                emptySearchState.classList.add('hidden');
+
+                const limit = Math.min(visibleCount, currentFilteredVideos.length);
+                const slice = currentFilteredVideos.slice(0, limit);
+
+                resultsCountText.textContent = `Showing ${slice.length} of ${currentFilteredVideos.length} videos`;
+
+                const fragment = document.createDocumentFragment();
+                slice.forEach((video, idx) => {
+                    const card = document.createElement('article');
+                    card.className = 'group relative rounded-2xl overflow-hidden bg-charcoal border border-white/10 hover:border-neon/50 transition-all cursor-pointer flex flex-col';
+                    card.innerHTML = `
+                        <div class="relative aspect-video w-full overflow-hidden bg-matte">
+                            <!-- Sleek Cinema Fallback Layer (Visible if Thumbnail Fails) -->
+                            <div class="fallback-cinema hidden absolute inset-0 bg-gradient-to-br from-charcoal via-matte to-emerald-950/40 flex flex-col items-center justify-center p-4">
+                                <span class="font-extrabold text-2xl tracking-tight text-white/15 select-none">NXT<span class="text-neon/25">CUT</span></span>
+                            </div>
+
+                            <!-- Lazy-Loaded Google Drive Thumbnail -->
+                            <img
+                                src="https://drive.google.com/thumbnail?id=${video.id}&sz=w800"
+                                alt="${escapeHtml(video.title)}"
+                                loading="lazy"
+                                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            >
+
+                            <!-- Gradient Vignette -->
+                            <div class="absolute inset-0 bg-gradient-to-t from-matte/90 via-matte/20 to-transparent pointer-events-none"></div>
+
+                            <!-- Top Category Badge -->
+                            <div class="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
+                                <span class="px-2.5 py-1 rounded-lg bg-matte/80 backdrop-blur-md border border-white/10 text-[11px] font-medium text-neon">${escapeHtml(video.folderName)}</span>
+                                <span class="px-2 py-0.5 rounded-md bg-matte/80 backdrop-blur-md border border-white/10 font-mono text-[10px] text-zinc-400">HD</span>
+                            </div>
+
+                            <!-- Center Neon-Green Play Button -->
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <div class="w-12 h-12 rounded-full bg-matte/70 backdrop-blur-md border border-neon/40 group-hover:bg-neon group-hover:border-neon text-neon group-hover:text-matte flex items-center justify-center transition-all shadow-xl group-hover:scale-110">
+                                    <svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card Footer Title -->
+                        <div class="p-4 flex-1 flex flex-col justify-between">
+                            <h3 class="text-sm sm:text-base font-bold text-white group-hover:text-neon transition-colors line-clamp-2">${escapeHtml(video.title)}</h3>
+                            <p class="text-[11px] font-mono text-zinc-500 mt-1.5 uppercase tracking-wider">Click to play preview</p>
+                        </div>
+                    `;
+
+                    // Attach graceful onerror fallback for thumbnail
+                    const img = card.querySelector('img');
+                    const fallback = card.querySelector('.fallback-cinema');
+                    img.addEventListener('error', () => {
+                        img.classList.add('hidden');
+                        fallback.classList.remove('hidden');
+                    });
+
+                    card.addEventListener('click', () => {
+                        openVideoModalByIndex(idx);
+                    });
+
+                    fragment.appendChild(card);
+                });
+
+                videoGrid.appendChild(fragment);
+
+                // Toggle pagination buttons
+                if (limit < currentFilteredVideos.length) {
+                    paginationControls.classList.remove('hidden');
+                    showAllBtn.textContent = `Show All (${currentFilteredVideos.length})`;
+                } else {
+                    paginationControls.classList.add('hidden');
+                }
+            }
+
+            videoSearchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                visibleCount = activeCategory === 'all' && !searchQuery.trim() ? 12 : VIDEOS.length;
+                renderVideoGrid();
+            });
+
+            clearSearchBtn.addEventListener('click', () => {
+                searchQuery = '';
+                videoSearchInput.value = '';
+                activeCategory = 'all';
+                visibleCount = 12;
+                renderFilterTabs();
+                renderVideoGrid();
+            });
+
+            loadMoreBtn.addEventListener('click', () => {
+                visibleCount += 12;
+                renderVideoGrid();
+            });
+
+            showAllBtn.addEventListener('click', () => {
+                visibleCount = currentFilteredVideos.length;
+                renderVideoGrid();
+            });
+
+            // Initialize tabs and grid
+            renderFilterTabs();
+            renderVideoGrid();
+
+            /* -------------------------------------------------------
+               6. VIDEO LIGHTBOX MODAL (DYNAMIC DRIVE IFRAME + PREV/NEXT)
+            ------------------------------------------------------- */
+            const videoModal = document.getElementById('videoModal');
+            const modalIframeContainer = document.getElementById('modalIframeContainer');
+            const modalVideoTitle = document.getElementById('modalVideoTitle');
+            const modalVideoCategory = document.getElementById('modalVideoCategory');
+            const modalVideoPosition = document.getElementById('modalVideoPosition');
+            const openInDriveLink = document.getElementById('openInDriveLink');
+            const prevVideoBtn = document.getElementById('prevVideoBtn');
+            const nextVideoBtn = document.getElementById('nextVideoBtn');
+            const closeVideoModal = document.getElementById('closeVideoModal');
+
+            let currentModalIndex = -1;
+
+            function openVideoModalByIndex(index) {
+                if (!currentFilteredVideos.length) return;
+                currentModalIndex = (index + currentFilteredVideos.length) % currentFilteredVideos.length;
+                const video = currentFilteredVideos[currentModalIndex];
+
+                modalVideoTitle.textContent = video.title;
+                modalVideoCategory.textContent = video.folderName;
+                modalVideoPosition.textContent = `${currentModalIndex + 1} / ${currentFilteredVideos.length}`;
+                openInDriveLink.href = `https://drive.google.com/file/d/${video.id}/view`;
+
+                modalIframeContainer.innerHTML = `<iframe src="https://drive.google.com/file/d/${video.id}/preview" class="w-full h-full border-0" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+                videoModal.classList.remove('hidden-modal');
+            }
+
+            function hideVideoModal() {
+                modalIframeContainer.innerHTML = '';
+                videoModal.classList.add('hidden-modal');
+                currentModalIndex = -1;
+            }
+
+            prevVideoBtn.addEventListener('click', () => {
+                if (currentModalIndex >= 0) openVideoModalByIndex(currentModalIndex - 1);
+            });
+
+            nextVideoBtn.addEventListener('click', () => {
+                if (currentModalIndex >= 0) openVideoModalByIndex(currentModalIndex + 1);
+            });
+
+            closeVideoModal.addEventListener('click', hideVideoModal);
+            videoModal.addEventListener('click', (e) => {
+                if (e.target === videoModal) hideVideoModal();
+            });
+
+            /* -------------------------------------------------------
+               7. IMAGE GALLERY LIGHTBOX MODAL
+            ------------------------------------------------------- */
+            const galleryItems = document.querySelectorAll('.gallery-item');
+            const imageModal = document.getElementById('imageModal');
+            const modalImageSrc = document.getElementById('modalImageSrc');
+            const modalImageCaption = document.getElementById('modalImageCaption');
+            const closeImageModal = document.getElementById('closeImageModal');
+
+            galleryItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    modalImageSrc.src = item.dataset.src;
+                    modalImageCaption.textContent = item.dataset.caption;
+                    imageModal.classList.remove('hidden-modal');
+                });
+            });
+
+            function hideImageModal() {
+                imageModal.classList.add('hidden-modal');
+            }
+
+            closeImageModal.addEventListener('click', hideImageModal);
+            imageModal.addEventListener('click', (e) => {
+                if (e.target === imageModal) hideImageModal();
+            });
+
+            // Keyboard shortcuts: Escape closes modals, Left/Right arrows navigate videos
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    hideVideoModal();
+                    hideImageModal();
+                } else if (currentModalIndex >= 0 && e.key === 'ArrowRight') {
+                    openVideoModalByIndex(currentModalIndex + 1);
+                } else if (currentModalIndex >= 0 && e.key === 'ArrowLeft') {
+                    openVideoModalByIndex(currentModalIndex - 1);
+                }
+            });
+
+            /* -------------------------------------------------------
+               8. PRICING CTA PRE-SELECT & QUICK BRIEF FORM
+            ------------------------------------------------------- */
+            const projectTypeSelect = document.getElementById('projectType');
+            document.querySelectorAll('.plan-cta').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const plan = btn.dataset.selectPlan;
+                    if (plan && projectTypeSelect) projectTypeSelect.value = plan;
+                });
+            });
+
+            const briefForm = document.getElementById('briefForm');
+            const briefSuccess = document.getElementById('briefSuccess');
+            const submittedName = document.getElementById('submittedName');
+            const resetFormBtn = document.getElementById('resetFormBtn');
+
+            if (briefForm) {
+                briefForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const nameVal = document.getElementById('clientName').value.trim() || 'Creator';
+                    submittedName.textContent = nameVal;
+                    briefForm.classList.add('hidden');
+                    briefSuccess.classList.remove('hidden');
+                });
+            }
+
+            if (resetFormBtn) {
+                resetFormBtn.addEventListener('click', () => {
+                    briefForm.reset();
+                    briefSuccess.classList.add('hidden');
+                    briefForm.classList.remove('hidden');
+                });
+            }
+
+            /* -------------------------------------------------------
+               9. INTERACTIVE CLIENT FEEDBACK FORM
+            ------------------------------------------------------- */
+            const toggleFeedbackFormBtn = document.getElementById('toggleFeedbackFormBtn');
+            const closeFeedbackFormBtn = document.getElementById('closeFeedbackFormBtn');
+            const clientFeedbackForm = document.getElementById('clientFeedbackForm');
+            const clientFeedbackGrid = document.getElementById('clientFeedbackGrid');
+
+            function appendFeedbackCard({ name, role, rating, comment }) {
+                if (!clientFeedbackGrid) return;
+                const stars = '★'.repeat(rating) + '☆'.repeat(5 - rating);
+                const initials = name
+                    .split(/\s+/)
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .map(part => part[0].toUpperCase())
+                    .join('') || 'CL';
+
+                const card = document.createElement('article');
+                card.className = 'rounded-3xl bg-charcoal border border-neon/40 p-6 transition-all flex flex-col justify-between';
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="text-neon text-xs tracking-wider">${stars}</span>
+                            <span class="px-2.5 py-0.5 rounded-lg bg-neon/10 border border-neon/30 text-[10px] font-mono uppercase text-neon">Client Review</span>
+                        </div>
+                        <p class="text-sm text-zinc-300 leading-relaxed">“${escapeHtml(comment)}”</p>
+                    </div>
+                    <div class="mt-6 pt-5 border-t border-white/10 flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-neon/15 border border-neon/40 text-neon font-bold text-sm flex items-center justify-center shrink-0">
+                            ${escapeHtml(initials)}
+                        </div>
+                        <div class="min-w-0">
+                            <h3 class="text-sm font-bold text-white truncate">${escapeHtml(name)}</h3>
+                            <p class="text-xs font-mono text-neon truncate">${escapeHtml(role)}</p>
+                        </div>
+                    </div>
+                `;
+                clientFeedbackGrid.prepend(card);
+            }
+
+            // Load any saved client comments from localStorage safely
+            try {
+                const savedFeedback = JSON.parse(localStorage.getItem('nxtcut_client_feedback') || '[]');
+                if (Array.isArray(savedFeedback)) {
+                    savedFeedback.forEach(item => appendFeedbackCard(item));
+                }
+            } catch (err) {
+                console.warn('Could not read saved feedback:', err);
+            }
+
+            if (toggleFeedbackFormBtn && clientFeedbackForm) {
+                toggleFeedbackFormBtn.addEventListener('click', () => {
+                    clientFeedbackForm.classList.toggle('hidden');
+                });
+            }
+
+            if (closeFeedbackFormBtn && clientFeedbackForm) {
+                closeFeedbackFormBtn.addEventListener('click', () => {
+                    clientFeedbackForm.classList.add('hidden');
+                });
+            }
+
+            if (clientFeedbackForm) {
+                clientFeedbackForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const entry = {
+                        name: document.getElementById('fbName').value.trim(),
+                        role: document.getElementById('fbRole').value.trim(),
+                        rating: Number(document.getElementById('fbRating').value) || 5,
+                        comment: document.getElementById('fbComment').value.trim(),
+                    };
+                    if (!entry.name || !entry.comment) return;
+
+                    appendFeedbackCard(entry);
+                    try {
+                        const existing = JSON.parse(localStorage.getItem('nxtcut_client_feedback') || '[]');
+                        existing.push(entry);
+                        localStorage.setItem('nxtcut_client_feedback', JSON.stringify(existing));
+                    } catch (err) {
+                        console.warn('Could not save feedback:', err);
+                    }
+
+                    clientFeedbackForm.reset();
+                    clientFeedbackForm.classList.add('hidden');
+                });
+            }
+        });
+    </script>
+
+    <!-- Pure-JS ZIP Builder for Netlify Drop (Auto-removed from exported index.html) -->
+    
+
+</body></html>
